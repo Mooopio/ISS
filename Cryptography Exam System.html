@@ -1,0 +1,1114 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Cryptography Exam System</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: sticky slim header + pill tabs; one reading column (max 940px); cards by role only (callouts, MCQ, tools). */
+:root{
+  --bg:#f3f5f7; --surface:#ffffff; --surface2:#eaeef2; --ink:#161b22; --muted:#56606d; --line:#d9dfe6;
+  --accent:#0a6c74; --accent-soft:#d6eef0; --accent-ink:#ffffff;
+  --hl:#ffe58a; --good:#13733a; --good-soft:#dcf2e3; --bad:#b3261e; --bad-soft:#fbe1df;
+  --warn:#8f5400; --warn-soft:#fcebc9; --info:#2748b5; --info-soft:#e1e8fb;
+  --shadow:0 1px 2px rgba(15,25,40,.06),0 8px 24px rgba(15,25,40,.05);
+  --f-body:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-head:'Space Grotesk','Cairo',system-ui,sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d1117; --surface:#151b23; --surface2:#1e2630; --ink:#e6eaef; --muted:#9aa6b5; --line:#2a333f;
+    --accent:#4fd8e0; --accent-soft:#11373b; --accent-ink:#04282b;
+    --hl:#6b5a12; --good:#5fe08c; --good-soft:#12301f; --bad:#ff8f86; --bad-soft:#3b1815;
+    --warn:#f6bd55; --warn-soft:#3a2a0c; --info:#9bb6ff; --info-soft:#1a2644;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d1117; --surface:#151b23; --surface2:#1e2630; --ink:#e6eaef; --muted:#9aa6b5; --line:#2a333f;
+  --accent:#4fd8e0; --accent-soft:#11373b; --accent-ink:#04282b;
+  --hl:#6b5a12; --good:#5fe08c; --good-soft:#12301f; --bad:#ff8f86; --bad-soft:#3b1815;
+  --warn:#f6bd55; --warn-soft:#3a2a0c; --info:#9bb6ff; --info-soft:#1a2644;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.75 var(--f-body);overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+.wrap{max-width:940px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,.fc:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:10px}
+.brand h1{margin:0;font:700 1.15rem/1.2 var(--f-head);letter-spacing:-.01em}
+.brand p{margin:0;font-size:.78rem;color:var(--muted);line-height:1.3}
+.actions{display:flex;gap:8px;flex-shrink:0}
+.ibtn{border:1px solid var(--line);background:var(--surface2);border-radius:999px;padding:6px 14px;font-size:.82rem;font-weight:600}
+.ibtn:hover{border-color:var(--accent)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-block:8px 10px;scrollbar-width:thin}
+.tab{flex:0 0 auto;border:1px solid transparent;background:transparent;border-radius:999px;padding:6px 16px;font-weight:600;font-size:.9rem;color:var(--muted);white-space:nowrap;transition:background .2s,color .2s}
+.tab:hover{color:var(--ink);background:var(--surface2)}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+
+main{padding-block:22px 80px}
+.panel{animation:rise .35s ease both}
+@keyframes rise{from{opacity:.001;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.panel{animation:none}*{transition:none!important;scroll-behavior:auto!important}}
+
+h2.ph{font:700 1.6rem/1.25 var(--f-head);letter-spacing:-.015em;margin:4px 0 6px;text-wrap:balance}
+p.lede{color:var(--muted);margin:0 0 22px;max-width:65ch}
+h3{font:700 1.15rem/1.35 var(--f-head);margin:0}
+h4{font:700 .95rem/1.4 var(--f-head);margin:18px 0 6px;color:var(--accent)}
+p{margin:.55em 0}
+ul,ol{margin:.5em 0;padding-inline-start:1.4em}
+li{margin:.25em 0}
+mark{background:var(--hl);color:inherit;padding:0 .25em;border-radius:4px}
+b,strong{font-weight:700}
+code,.mono{font-family:var(--f-mono);font-size:.88em;background:var(--surface2);padding:.1em .45em;border-radius:6px;direction:ltr;unicode-bidi:isolate}
+.en{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.ltr{direction:ltr;text-align:left}
+.rtl{direction:rtl;text-align:right}
+
+/* collapsible sections */
+details.sec{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin:0 0 14px;box-shadow:var(--shadow)}
+details.sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 16px;user-select:none}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary .num{flex:0 0 auto;min-width:2.1rem;height:2.1rem;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font:700 .9rem var(--f-head)}
+details.sec>summary h3{flex:1;min-width:0;unicode-bidi:plaintext}
+details.sec>summary::after{content:"";flex:0 0 auto;width:9px;height:9px;border-inline-end:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(45deg);transition:transform .25s}
+details.sec[open]>summary::after{transform:rotate(-135deg)}
+details.sec[open]>summary{border-bottom:1px solid var(--line)}
+.body{padding:6px 18px 18px}
+.body>*:first-child{margin-top:12px}
+
+/* callouts */
+.box{border-radius:12px;padding:12px 16px;margin:14px 0;border:1px solid var(--line);background:var(--surface2)}
+.box .lbl{display:block;font:700 .72rem/1.2 var(--f-head);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.box p:first-of-type{margin-top:0}.box p:last-child{margin-bottom:0}
+.def{background:var(--info-soft);border-color:transparent}.def .lbl{color:var(--info)}
+.def{direction:ltr;text-align:left;font-size:.98rem}
+.ana{background:var(--accent-soft);border-color:transparent}.ana .lbl{color:var(--accent)}
+.mem{background:var(--warn-soft);border-color:transparent}.mem .lbl{color:var(--warn)}
+.trap{background:var(--bad-soft);border-color:transparent}.trap .lbl{color:var(--bad)}
+.key{background:var(--good-soft);border-color:transparent}.key .lbl{color:var(--good)}
+.x{display:inline-block;font:700 .66rem/1 var(--f-head);letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:999px;background:var(--surface2);color:var(--muted);border:1px solid var(--line);vertical-align:middle;margin-inline:4px}
+
+/* tables */
+.tw{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:.93rem;line-height:1.55}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;text-align:start}
+th{background:var(--surface2);font:700 .8rem var(--f-head);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:700}
+
+/* grids / chips */
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.tile h4{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:.88rem;font-weight:600;direction:ltr}
+.chip.a{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;direction:ltr;margin:12px 0}
+.flow .chip{padding:6px 14px}
+.flow i{font-style:normal;color:var(--muted)}
+
+/* svg */
+.fig{margin:14px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:10px;overflow-x:auto;direction:ltr}
+.fig svg{display:block;width:100%;min-width:560px;height:auto}
+.fig figcaption{font-size:.82rem;color:var(--muted);text-align:center;margin-top:4px;unicode-bidi:plaintext}
+.sb{fill:var(--surface2);stroke:var(--accent);stroke-width:1.6}
+.sb2{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.6}
+.st{fill:var(--ink);font:700 14px var(--f-head)}
+.sm{fill:var(--muted);font:600 13px var(--f-body)}
+.sl{stroke:var(--ink);stroke-width:1.8;fill:none}
+.sd{stroke:var(--warn);stroke-width:1.8;stroke-dasharray:6 4;fill:none}
+.ah{fill:var(--ink)}.ah2{fill:var(--warn)}
+
+/* taxonomy */
+.tax{direction:ltr;text-align:center;margin:14px 0}
+.tax .root{display:inline-block;background:var(--ink);color:var(--bg);font:700 1rem var(--f-head);padding:8px 26px;border-radius:10px}
+.tax .cols{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-top:14px}
+.tax .col{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.tax .n1{display:block;font:700 1rem var(--f-head);color:var(--accent-ink);background:var(--accent);border-radius:8px;padding:6px;margin-bottom:10px}
+.tax .n1.as{background:var(--warn);color:var(--bg)}
+.tax .subs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tax .sub{background:var(--surface2);border-radius:10px;padding:8px;min-width:0}
+.tax .sub b{display:block;font:700 .85rem var(--f-head);margin-bottom:4px}
+.tax ul{list-style:none;margin:0;padding:0;text-align:left}
+.tax li{margin:2px 0;font-family:var(--f-mono);font-size:.85rem;padding:2px 8px;border-radius:6px;background:var(--surface)}
+.tax li.red{background:#d92d20;color:#fff;font-weight:700}
+.tax .rule{margin-top:10px;border:1px dashed var(--muted);border-radius:8px;padding:6px 8px;font-family:var(--f-mono);font-size:.82rem;text-align:left}
+@media (max-width:640px){.tax .cols,.tax .subs{grid-template-columns:1fr}}
+
+/* alphabet strip + tools */
+.strip{overflow-x:auto;direction:ltr;margin:10px 0}
+.strip .r{display:grid;grid-template-columns:repeat(26,minmax(24px,1fr));gap:2px;min-width:680px;margin-bottom:2px}
+.strip .c{font:700 .8rem var(--f-mono);text-align:center;padding:5px 0;border-radius:4px;background:var(--surface2)}
+.strip .r.p .c{background:var(--accent);color:var(--accent-ink)}
+.strip .c.on{outline:2px solid var(--warn);background:var(--hl);color:var(--ink)}
+.tool{background:var(--surface);border:1px solid var(--accent);border-radius:14px;padding:14px 16px;margin:16px 0;direction:ltr;text-align:left}
+.tool h4{margin-top:0}
+.tool label{display:block;font-size:.82rem;font-weight:700;color:var(--muted);margin:10px 0 4px}
+.tool input[type=text],.tool textarea{width:100%;font:500 1rem var(--f-mono);padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.tool input[type=range]{width:100%;accent-color:var(--accent)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:6px 0}
+.seg button{border:0;background:transparent;padding:6px 16px;font-weight:600;font-size:.88rem}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.out{font:700 1.15rem var(--f-mono);background:var(--accent-soft);color:var(--ink);padding:10px 14px;border-radius:10px;min-height:2.6rem;overflow-wrap:anywhere;margin-top:6px}
+.rails{overflow-x:auto;margin-top:10px}
+.rails .g{display:grid;gap:3px;min-width:max-content}
+.rails .c{width:26px;height:30px;display:grid;place-items:center;font:700 .88rem var(--f-mono);border-radius:6px}
+.rails .t{background:var(--accent);color:var(--accent-ink)}.rails .b{background:var(--warn);color:var(--bg)}.rails .e{background:transparent}
+
+/* mcq */
+.score{z-index:5;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.score .row{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between;font-weight:700;font-size:.92rem}
+.pbar{height:7px;background:var(--surface2);border-radius:99px;margin-top:8px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;align-items:center;direction:ltr}
+.fb{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 14px;font-weight:600;font-size:.86rem}
+.fb[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;direction:ltr;text-align:left;animation:rise .3s ease both}
+.q.still{animation:none}
+.q .qh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.q .qn{font:700 .85rem var(--f-head);color:var(--muted)}
+.lv{font:700 .68rem/1 var(--f-head);text-transform:uppercase;letter-spacing:.07em;padding:4px 8px;border-radius:999px}
+.lv.easy{background:var(--good-soft);color:var(--good)}.lv.medium{background:var(--info-soft);color:var(--info)}
+.lv.hard{background:var(--warn-soft);color:var(--warn)}.lv.tricky{background:var(--bad-soft);color:var(--bad)}
+.q .qt{font-weight:600;margin:0 0 10px}
+.opt{display:flex;gap:10px;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px;margin:6px 0;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt .l{flex:0 0 auto;font:700 .85rem var(--f-mono);color:var(--muted);padding-top:2px}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--good);background:var(--good-soft)}
+.opt.no{border-color:var(--bad);background:var(--bad-soft)}
+.q .ex{margin-top:10px;direction:rtl;text-align:right;display:none}
+.q.done .ex.show{display:block;animation:rise .25s ease both}
+.q .ln{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sm-btn{border:1px solid var(--line);background:var(--surface2);border-radius:8px;padding:3px 12px;font-size:.82rem;font-weight:600}
+
+@media (min-width:700px){.score{position:sticky;top:calc(env(safe-area-inset-top,0px) + 124px)}}
+@media (max-width:520px){.brand p{display:none}.brand h1{font-size:1rem}.ibtn{padding:5px 11px;font-size:.78rem}.bar{padding-block:8px}.tabs{padding-block:4px 8px}h2.ph{font-size:1.35rem}.body{padding-inline:14px}}
+/* written + flashcards + misc */
+details.wq{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;direction:ltr;text-align:left}
+details.wq>summary{cursor:pointer;list-style:none;padding:12px 14px;font-weight:600;display:flex;gap:10px;align-items:flex-start}
+details.wq>summary::-webkit-details-marker{display:none}
+details.wq>summary .mk{flex:0 0 auto;font:700 .72rem var(--f-head);background:var(--accent-soft);color:var(--accent);padding:3px 9px;border-radius:999px;white-space:nowrap}
+details.wq>summary .t{flex:1;min-width:0}
+details.wq[open]>summary{border-bottom:1px solid var(--line)}
+.ans{padding:4px 16px 14px}
+.ans h5{font:700 .8rem var(--f-head);letter-spacing:.06em;text-transform:uppercase;color:var(--good);margin:14px 0 4px}
+.ans pre{white-space:pre;overflow-x:auto;background:var(--surface2);padding:10px 12px;border-radius:10px;font:500 .85rem/1.5 var(--f-mono);margin:8px 0}
+.fcw{perspective:1000px;margin:14px 0}
+.fc{position:relative;min-height:250px;cursor:pointer;transform-style:preserve-3d;transition:transform .5s;border-radius:16px}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;overflow:auto;backface-visibility:hidden;border-radius:16px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;box-shadow:var(--shadow)}
+.fc .back{transform:rotateY(180deg);background:var(--accent-soft)}
+.fc .face small{position:absolute;top:10px;inset-inline-start:14px;font:700 .7rem var(--f-head);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.fc .face div{font-weight:600;font-size:1.05rem;overflow-wrap:anywhere}
+.fcn{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;direction:ltr}
+.sheet{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));direction:ltr;text-align:left}
+.sheet .tile{box-shadow:var(--shadow)}
+.sheet .tile h4{margin:0 0 6px}
+.sheet ul{padding-inline-start:1.1em;margin:.3em 0}
+.sheet li{margin:.15em 0;font-size:.93rem;line-height:1.55}
+.ck{display:flex;gap:10px;align-items:flex-start;margin:6px 0;direction:ltr;text-align:left}
+.ck input{margin-top:6px;width:18px;height:18px;accent-color:var(--accent);flex:0 0 auto}
+.ck input:checked+span{color:var(--muted);text-decoration:line-through}
+.hide-x .x{display:none}
+</style>
+<div class="top">
+  <div class="wrap">
+    <div class="bar">
+      <div class="brand"><h1>Cryptography · Section 1</h1><p>Exam Preparation System &middot; all 15 slides covered</p></div>
+      <div class="actions">
+        <button class="ibtn" id="expandAll" type="button">Expand all</button>
+        <button class="ibtn" id="themeBtn" type="button" aria-label="Toggle dark or light mode">Dark</button>
+      </div>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab" role="tab" data-tab="explain" id="t-explain">1 · Explanation</button>
+      <button class="tab" role="tab" data-tab="summary" id="t-summary">2 · Summary</button>
+      <button class="tab" role="tab" data-tab="memory" id="t-memory">3 · Memory</button>
+      <button class="tab" role="tab" data-tab="mcq" id="t-mcq">4 · MCQs</button>
+      <button class="tab" role="tab" data-tab="written" id="t-written">5 · Written</button>
+      <button class="tab" role="tab" data-tab="revision" id="t-revision">6 · Revision</button>
+    </div>
+  </div>
+</div>
+<main class="wrap">
+<section class="panel" id="p-explain" hidden dir="rtl">
+<h2 class="ph">Phase 1 · Deep Understanding</h2>
+<p class="lede">الـ Section كله (15 slide) متشرح من الصفر بالمصري. كل slide متغطي، وأي إضافة من برّه الـ slides مكتوب جنبها علامة <span class="x">extra</span> عشان تفرّق بين اللي في الامتحان بالتأكيد واللي بيزوّد فهمك.</p>
+
+<div class="box key"><span class="lbl">خريطة الـ Section</span>
+<div class="flow"><span class="chip a">What is Cryptography</span><i>→</i><span class="chip">4 Services</span><i>→</i><span class="chip">6 Basic Terms</span><i>→</i><span class="chip">Basic Model</span><i>→</i><span class="chip">2 Techniques</span><i>→</i><span class="chip">2 Types</span><i>→</i><span class="chip">Modern Taxonomy</span></div>
+<p>الفكرة العامة في جملة: <mark>عندنا رسالة (Plaintext) عايزين نحميها، فبنحوّلها بـ Cipher + Key لـ Ciphertext. التحويل ده بيتم بطريقتين (Substitution / Transposition)، والمفاتيح ليها نوعين (Symmetric / Asymmetric).</mark></p></div>
+
+<!-- 1 -->
+<details class="sec" open><summary><span class="num">1</span><h3>What is Cryptography? <span class="en" style="font-weight:600;color:var(--muted)">(Slide 2)</span></h3></summary><div class="body">
+<div class="box def"><span class="lbl">Exam wording · حفظ حرفي</span>
+<p><b>Cryptography</b> is the <mark>art of protecting information</mark> by <mark>transforming</mark> the original message, called <b>plaintext</b>, into an encoded message, called a <b>cipher</b> or <b>ciphertext</b>. It provides <b>Confidentiality, Integrity, Accuracy</b>.</p></div>
+<h4>خطوة بخطوة</h4>
+<ol>
+<li>عندك رسالة أصلية يفهمها أي حد: دي الـ <b>Plaintext</b>.</li>
+<li>بتمرّرها على <b>خوارزمية (Cipher)</b> ومعاها <b>مفتاح (Key)</b>، فتتحوّل لشكل مش مفهوم: دي الـ <b>Ciphertext</b>.</li>
+<li>الرسالة المشفّرة بتتبعت في الطريق، ولو حد اتجسس عليها هيشوف رموز ملهاش معنى.</li>
+<li>المستلم الشرعي بيعمل العكس (<b>Decryption</b>) ويرجّع الرسالة الأصلية.</li>
+</ol>
+<div class="box ana"><span class="lbl">تشبيه</span><p>الـ Cryptography زي إنك تحط الجواب في <b>خزنة</b>. أي حد يشوف الخزنة في الطريق، بس اللي معاه المفتاح بس يقدر يفتحها ويقرا اللي جوّه. "Art" في التعريف معناها إنها فن إخفاء المعنى مش إخفاء وجود الرسالة.</p></div>
+<div class="box key"><span class="lbl">الكلمات اللي المصحح بيدوّر عليها</span><p><mark>art</mark> · <mark>protecting information</mark> · <mark>transforming</mark> · <mark>plaintext → cipher / ciphertext</mark> · <mark>Confidentiality, Integrity, Accuracy</mark></p></div>
+<div class="box trap"><span class="lbl">فخ</span><p>الـ Slide 2 بتقول إنها بتوفّر <b>Confidentiality, Integrity, Accuracy</b>، لكن الـ Slides 3–4 بتعدّد <b>4 Services</b> (Confidentiality, Data Integrity, Authentication, Non-repudiation). لو السؤال "what does cryptography provide?" اكتب الـ 3 كلمات بتوع Slide 2، ولو السؤال "list the services" اكتب الـ 4. كلمة <b>Accuracy</b> معناها إن الرسالة تفضل صحيحة ومتغيّرتش، يعني قريبة جدًا من Integrity.</p></div>
+<p class="ltr"><span class="x">extra</span> Etymology: Greek <i>kryptos</i> = hidden, <i>graphein</i> = writing.</p>
+</div></details>
+
+<!-- 2 -->
+<details class="sec"><summary><span class="num">2</span><h3>Cryptography Services <span class="en" style="font-weight:600;color:var(--muted)">(Slides 3–4)</span></h3></summary><div class="body">
+<p>في 4 خدمات أساسية. احفظها كإجابة على 4 أسئلة مختلفة: <b>مين يقرا؟ اتغيّرت؟ إنت مين؟ ينفع تنكر؟</b></p>
+<div class="grid">
+<div class="tile"><h4>1 · Confidentiality or Privacy</h4>
+<div class="box def" style="margin-top:0"><span class="lbl">Slide wording</span>Service used to save the information content of all persons except those told to get acquainted with them.</div>
+<p><b>بالبساطة:</b> المعلومة يقراها بس اللي مسموح له. باقي الناس يشوفوا كلام مش مفهوم.</p>
+<p><b>تشبيه:</b> الجواب في ظرف مقفول، أو الـ PIN بتاع الـ ATM.</p></div>
+<div class="tile"><h4>2 · Data Integrity</h4>
+<div class="box def" style="margin-top:0"><span class="lbl">Slide wording</span>Service used to save the information from change (delete, add, or modify) by persons unauthorized to do so.</div>
+<p><b>بالبساطة:</b> محدش غير المصرّح له يقدر <mark>يمسح (Delete) أو يضيف (Add) أو يعدّل (Modify)</mark> في الداتا.</p>
+<p><b>تشبيه:</b> شيك مكتوب عليه 1,000 جنيه ومحدش يقدر يخليها 10,000 من غير ما تتكشف.</p></div>
+<div class="tile"><h4>3 · Proof of identity (Authentication)</h4>
+<div class="box def" style="margin-top:0"><span class="lbl">Slide wording</span>Service used to prove the identity of the data handling (authorized) party.</div>
+<p><b>بالبساطة:</b> تثبت إن الطرف اللي بيتعامل مع الداتا هو فعلًا الشخص المصرّح له.</p>
+<p><b>تشبيه:</b> بطاقة الرقم القومي عند الأمن، أو بصمة الموبايل.</p></div>
+<div class="tile"><h4>4 · Non-repudiation</h4>
+<div class="box def" style="margin-top:0"><span class="lbl">Slide wording</span>Service used to prevent a person from denying doing something, through their <b>Digital Signature</b>.</div>
+<p><b>بالبساطة:</b> بعد ما تعمل حاجة (تبعت أو توقّع) مش هتعرف تقول "مش أنا".</p>
+<p><b>تشبيه:</b> إمضاؤك على عقد في الشهر العقاري.</p></div>
+</div>
+<div class="tw"><table dir="ltr"><thead><tr><th>Service</th><th>Stops…</th><th>Question it answers</th><th>Keyword</th></tr></thead><tbody>
+<tr><td>Confidentiality</td><td>Unauthorized <b>reading</b></td><td>Who may read it?</td><td>privacy / secret</td></tr>
+<tr><td>Data Integrity</td><td>Unauthorized <b>delete / add / modify</b></td><td>Was it changed?</td><td>unchanged</td></tr>
+<tr><td>Authentication</td><td>Fake identity</td><td>Who are you?</td><td>proof of identity</td></tr>
+<tr><td>Non-repudiation</td><td><b>Denial</b> of an action</td><td>Can you deny it later?</td><td>Digital Signature</td></tr>
+</tbody></table></div>
+<div class="box trap"><span class="lbl">فخاخ</span><ul>
+<li><b>Confidentiality ≠ Integrity:</b> الأولى عن <b>القراءة</b>، التانية عن <b>التعديل</b>.</li>
+<li><b>Authentication ≠ Non-repudiation:</b> الأولى "إنت مين دلوقتي"، التانية "مش هتقدر تنكر بعدين" وبترتبط بالـ <b>Digital Signature</b> في الـ slide.</li>
+<li>الـ <b>Availability</b> مش واحدة من الـ 4 services في الـ slides <span class="x">extra</span> (موجودة في CIA triad بس مش هنا).</li>
+</ul></div>
+</div></details>
+
+<!-- 3 -->
+<details class="sec"><summary><span class="num">3</span><h3>Basic Terms <span class="en" style="font-weight:600;color:var(--muted)">(Slide 5)</span></h3></summary><div class="body">
+<div class="tw"><table dir="rtl"><thead><tr><th>Term</th><th>Slide definition</th><th>يعني إيه بالمصري</th><th>تشبيه</th></tr></thead><tbody>
+<tr><td dir="ltr">Plain Text</td><td dir="ltr">Message <mark>before</mark> encryption.</td><td>الرسالة الأصلية المفهومة</td><td>الجواب وهو مكتوب</td></tr>
+<tr><td dir="ltr">Cipher Text</td><td dir="ltr">Message <mark>after</mark> encryption.</td><td>الرسالة بعد التشفير، مش مفهومة</td><td>الجواب وهو جوه الخزنة</td></tr>
+<tr><td dir="ltr">Cipher</td><td dir="ltr">Encryption <mark>algorithm</mark>.</td><td>الطريقة / الخوارزمية اللي بتحوّل</td><td>نوع القفل (Yale مثلًا)</td></tr>
+<tr><td dir="ltr">Encryption</td><td dir="ltr">The <mark>process</mark> of converting plain text to ciphertext.</td><td>عملية التحويل من مفهوم لمش مفهوم</td><td>إنك تقفل الخزنة</td></tr>
+<tr><td dir="ltr">Decryption</td><td dir="ltr">The <mark>process</mark> of converting ciphertext back to the original plaintext.</td><td>عملية الرجوع للأصل</td><td>إنك تفتح الخزنة</td></tr>
+<tr><td dir="ltr">Key</td><td dir="ltr">Sequence that <mark>controls the operation and behavior</mark> of the cryptographic algorithm.</td><td>القيمة السرية اللي بتضبط الخوارزمية</td><td>المفتاح نفسه</td></tr>
+</tbody></table></div>
+<div class="fig"><svg viewBox="0 0 780 90" role="img" aria-label="Plaintext to Ciphertext to Plaintext with Cipher and Key">
+<defs><marker id="m0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ah"/></marker></defs>
+<rect class="sb" x="8" y="22" width="150" height="46" rx="10"/><text class="st" x="83" y="50" text-anchor="middle">Plaintext</text>
+<path class="sl" d="M158 45H300" marker-end="url(#m0)"/><text class="sm" x="229" y="36" text-anchor="middle">Encryption</text>
+<rect class="sb2" x="300" y="14" width="180" height="62" rx="10"/><text class="st" x="390" y="40" text-anchor="middle">Cipher + Key</text><text class="sm" x="390" y="60" text-anchor="middle">algorithm + secret</text>
+<path class="sl" d="M480 45H622" marker-end="url(#m0)"/><text class="sm" x="551" y="36" text-anchor="middle">output</text>
+<rect class="sb" x="622" y="22" width="150" height="46" rx="10"/><text class="st" x="697" y="50" text-anchor="middle">Ciphertext</text></svg>
+<figcaption>الـ Cipher + Key هما "الماكينة" اللي بتحوّل. Decryption هي نفس الماكينة بالعكس.</figcaption></div>
+<div class="box ana"><span class="lbl">الفرق بين Cipher و Key</span><p>الـ <b>Cipher</b> = <b>نوع القفل</b> (الطريقة، ممكن تبقى معروفة)، والـ <b>Key</b> = <b>المفتاح المحدد</b> اللي بيفتح القفل ده (هو السر). مثال في Caesar: الـ Cipher = "زحلقة الحروف"، والـ Key = "3 خطوات" <span class="x">extra</span>.</p></div>
+<div class="box mem"><span class="lbl">نوتيشن رياضي</span><p dir="ltr" class="mono" style="display:block;background:none;padding:0">C = E(P, Ke) &nbsp;&nbsp; P = D(C, Kd)</p><p>P = Plaintext، C = Ciphertext، E = Encryption، D = Decryption، Ke = مفتاح التشفير، Kd = مفتاح فك التشفير. (نفس الرموز بتظهر في Slide 15.)</p></div>
+<div class="box trap"><span class="lbl">فخاخ</span><ul>
+<li><b>Cipher</b> (الخوارزمية) ≠ <b>Ciphertext</b> (الرسالة المشفّرة) ≠ <b>Encryption</b> (العملية). Slide 2 بتقول "cipher or ciphertext" بمعنى الرسالة المشفّرة، لكن Slide 5 بتعرّف Cipher كـ <b>algorithm</b>. في تعريف الـ terms استخدم تعريف Slide 5.</li>
+<li>Encryption و Decryption <b>عمليتين (processes)</b>، مش حاجات.</li>
+</ul></div>
+</div></details>
+
+<!-- 4 -->
+<details class="sec"><summary><span class="num">4</span><h3>The Basic Communication Model <span class="en" style="font-weight:600;color:var(--muted)">(Slide 6)</span></h3></summary><div class="body">
+<div class="fig"><svg viewBox="0 0 780 240" role="img" aria-label="Sender encrypts plaintext, ciphertext travels, receiver decrypts to plaintext">
+<defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ah"/></marker></defs>
+<rect class="sb" x="10" y="18" width="110" height="44" rx="10"/><text class="st" x="65" y="46" text-anchor="middle">Sender</text>
+<path class="sl" d="M65 62V170H190" marker-end="url(#m1)"/><text class="sm" x="74" y="122">Plaintext</text>
+<rect class="sb2" x="190" y="148" width="120" height="44" rx="10"/><text class="st" x="250" y="176" text-anchor="middle">Encryption</text>
+<path class="sl" d="M310 170H450" marker-end="url(#m1)"/><text class="sm" x="380" y="160" text-anchor="middle">Ciphertext</text>
+<rect class="sb2" x="450" y="148" width="120" height="44" rx="10"/><text class="st" x="510" y="176" text-anchor="middle">Decryption</text>
+<path class="sl" d="M570 170H690V64" marker-end="url(#m1)"/><text class="sm" x="698" y="122">Plaintext</text>
+<rect class="sb" x="635" y="18" width="110" height="44" rx="10"/><text class="st" x="690" y="46" text-anchor="middle">Receiver</text></svg>
+<figcaption>Slide 6 — Sender → Encryption → Ciphertext → Decryption → Receiver</figcaption></div>
+<ol>
+<li><b>Sender</b> معاه Plaintext.</li>
+<li>بيدخله على <b>Encryption</b> فيطلع <b>Ciphertext</b>.</li>
+<li>الـ Ciphertext بيسافر على القناة (ممكن أي حد يشوفه <span class="x">extra</span>).</li>
+<li>عند <b>Receiver</b> بيدخل على <b>Decryption</b>.</li>
+<li>يطلع <b>نفس الـ Plaintext الأصلي</b>. لو اتغيّر يبقى في خلل.</li>
+</ol>
+<div class="box mem"><span class="lbl">Memory trigger</span><p dir="ltr" class="mono" style="display:block;background:none;padding:0">P → [ E ] → C → [ D ] → P</p><p>النقطة اللي بتتسأل: الـ Plaintext في الأول والآخر <b>متطابق</b>، والـ Ciphertext بس هو اللي في النص.</p></div>
+</div></details>
+
+<!-- 5 -->
+<details class="sec"><summary><span class="num">5</span><h3>Techniques: Substitution &amp; Transposition <span class="en" style="font-weight:600;color:var(--muted)">(Slides 7–10)</span></h3></summary><div class="body">
+<div class="box ana"><span class="lbl">الصورة الكبيرة بتشبيه</span><p><b>Substitution</b> = بدّل <b>كل حرف</b> بحرف تاني (الحرف بيلبس "قناع" بس في نفس مكانه). <b>Transposition</b> = الحروف <b>هي هي</b> بس <b>أماكنها اتبدلت</b> (زي ما تخلط ورق الكوتشينة: نفس الورق، ترتيب مختلف).</p></div>
+
+<h4>5A · Substitution Technique (Slides 7–8)</h4>
+<div class="box def"><span class="lbl">Slide wording</span><p>In substitution cipher technique, the characters of a plain text message are <mark>replaced by other characters, numbers or symbols</mark>. Example: <b>Caesar Cipher</b>. Caesar Cipher is a special case of the substitution technique wherein each alphabet of the message is replaced by an alphabet <mark>three places down the line</mark>.</p></div>
+<h4>إزاي بنشفّر بـ Caesar</h4>
+<ol>
+<li>اكتب الأبجدية A…Z.</li>
+<li>تحتها اكتب نفس الأبجدية بس مزحلقة <b>3 خانات</b>: D E F … Z A B C.</li>
+<li>كل حرف في الرسالة بدّله بالحرف اللي تحته.</li>
+<li>آخر 3 حروف بيلفّوا ويرجعوا من الأول (<b>wrap-around</b>): X→A، Y→B، Z→C.</li>
+</ol>
+<div class="strip" id="alphaStatic" aria-label="Caesar alphabet mapping, shift 3"></div>
+<div class="box key"><span class="lbl">مثال الـ Slide 8 (فك التشفير)</span>
+<p dir="ltr" class="mono" style="display:block;background:none;padding:0">Cipher: &nbsp;F R P H &nbsp; K H U H<br>Plain: &nbsp;&nbsp;C O M E &nbsp; H E R E</p>
+<p>الـ slide بتقول: <i>"To decrypt Caesar Cipher we have to replace each alphabet in cipher text"</i>، يعني نرجّع كل حرف <mark>3 خانات لورا</mark> (F→C، R→O، P→M، H→E، K→H، H→E، U→R، H→E). النتيجة <b>COME HERE</b>.</p></div>
+<div class="box mem"><span class="lbl">معادلة <span class="x">extra</span></span><p dir="ltr" class="mono" style="display:block;background:none;padding:0">Encrypt: C = (P + 3) mod 26<br>Decrypt: P = (C − 3) mod 26 &nbsp;&nbsp;(A=0 … Z=25)</p>
+<p>مثال لف: X=23 → 23+3 = 26 → 26 mod 26 = 0 → <b>A</b>.</p></div>
+
+<div class="tool" id="caesarTool"><h4>Playground · Caesar Cipher</h4>
+<div class="seg" role="group" aria-label="mode"><button type="button" id="czEnc" aria-pressed="true">Encrypt</button><button type="button" id="czDec" aria-pressed="false">Decrypt</button></div>
+<label for="czIn">Text</label><input type="text" id="czIn" value="COME HERE" autocomplete="off" spellcheck="false">
+<label for="czShift">Shift (key) = <b id="czVal">3</b> &nbsp;<span style="font-weight:400">(slides use 3)</span></label><input type="range" id="czShift" min="1" max="25" value="3">
+<div class="strip" id="alphaLive"></div>
+<div class="out" id="czOut" aria-live="polite"></div></div>
+
+<div class="box trap"><span class="lbl">فخاخ</span><ul>
+<li>Caesar = <b>special case of Substitution</b> مش Transposition.</li>
+<li>التشفير بيتحرك <b>لقدّام</b> (+3)، والفك <b>لورا</b> (−3).</li>
+<li>Wrap-around: متنساش X Y Z.</li>
+<li><span class="x">extra</span> ضعفه: فيه 25 shift بس، فسهل تجربهم كلهم (brute force).</li>
+</ul></div>
+
+<h4>5B · Transposition Technique (Slides 9–10)</h4>
+<div class="box def"><span class="lbl">Slide wording</span><p>Transposition techniques differ from substitution techniques in the way that they <mark>do not simply replace one alphabet with another</mark>; they also perform some <mark>permutation over the plain text alphabets</mark>.</p></div>
+<p><b>Permutation</b> يعني إعادة ترتيب. الحروف نفسها متتغيّرش.</p>
+<h4>مثال الـ Slide 10: "Come home tomorrow" → <span class="en mono">cmhmtmrooeoeoorw</span></h4>
+<ol>
+<li>شيل المسافات: <span class="en mono">comehometomorrow</span> (16 حرف).</li>
+<li>اكتبهم Zigzag على صفّين: الحرف رقم 1، 3، 5… في الصف الفوقاني، ورقم 2، 4، 6… في التحتاني.</li>
+<li>اقرا الصف الفوقاني كله من الشمال لليمين، وبعده التحتاني.</li>
+</ol>
+<div class="rails" dir="ltr" id="railStatic" style="margin-bottom:10px"></div>
+<div class="box key"><span class="lbl">النتيجة</span>
+<p dir="ltr" class="mono" style="display:block;background:none;padding:0">Top row: &nbsp;&nbsp;&nbsp;c m h m t m r o<br>Bottom row: o e o e o o r w<br>Ciphertext: <b>cmhmtmro</b> + <b>oeoeoorw</b> = <b>cmhmtmrooeoeoorw</b></p></div>
+<p>للفك: اقسم الـ ciphertext نصّين (8 + 8)، وبعدين خد حرف من الأول وحرف من التاني بالتبادل.</p>
+<div class="box mem"><span class="lbl">Sanity check</span><p>16 حرف دخلوا و16 خرجوا، ونفس الحروف بنفس عددها. لو الناتج فيه حروف جديدة أو عدد مختلف يبقى ده Substitution أو غلطة.</p></div>
+
+<div class="tool" id="railTool"><h4>Playground · 2-Row Zigzag Transposition</h4>
+<div class="seg" role="group" aria-label="mode"><button type="button" id="rlEnc" aria-pressed="true">Encrypt</button><button type="button" id="rlDec" aria-pressed="false">Decrypt</button></div>
+<label for="rlIn">Text (spaces are ignored)</label><input type="text" id="rlIn" value="Come home tomorrow" autocomplete="off" spellcheck="false">
+<div class="rails" id="rlGrid"></div>
+<div class="out" id="rlOut" aria-live="polite"></div></div>
+
+<h4>5C · المقارنة</h4>
+<div class="tw"><table dir="ltr"><thead><tr><th>Feature</th><th>Substitution</th><th>Transposition</th></tr></thead><tbody>
+<tr><td>What changes?</td><td>The <b>letters</b> themselves</td><td>The <b>positions</b> of the letters</td></tr>
+<tr><td>Letters in output</td><td>Different (other chars, numbers, symbols)</td><td><b>Same</b> letters, same count</td></tr>
+<tr><td>Slide example</td><td>Caesar (shift 3): COME HERE → FRPH KHUH</td><td>Come home tomorrow → cmhmtmrooeoeoorw</td></tr>
+<tr><td>Key idea</td><td>Replace</td><td>Permutation (rearrange)</td></tr>
+<tr><td>Analogy</td><td>Costume change for each letter</td><td>Shuffling a deck of cards</td></tr>
+</tbody></table></div>
+</div></details>
+
+<!-- 6 -->
+<details class="sec"><summary><span class="num">6</span><h3>Types of Cryptography <span class="en" style="font-weight:600;color:var(--muted)">(Slides 11–14)</span></h3></summary><div class="body">
+<p>النوعين بيتفرقوا في حاجة واحدة: <mark>عدد المفاتيح وإزاي بتتوزّع</mark>.</p>
+
+<h4>6A · Symmetric Key Cryptography (Slides 11–12)</h4>
+<div class="box def"><span class="lbl">Slide wording</span><ul>
+<li>Symmetric key cryptography involves the usage of the <mark>same key</mark> for encryption and decryption.</li>
+<li>Both sender and receiver must know the common key.</li>
+<li>The common key needs to be <mark>exchanged beforehand</mark> by some other secure method.</li></ul></div>
+<div class="fig"><svg viewBox="0 0 780 250" role="img" aria-label="Alice and Bob share a secret key used by both encryption and decryption">
+<defs><marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ah"/></marker><marker id="m2b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ah2"/></marker></defs>
+<rect class="sb" x="10" y="18" width="110" height="44" rx="10"/><text class="st" x="65" y="46" text-anchor="middle">Alice</text>
+<rect class="sb" x="635" y="18" width="110" height="44" rx="10"/><text class="st" x="690" y="46" text-anchor="middle">Bob</text>
+<rect class="sb2" x="290" y="12" width="200" height="40" rx="20"/><text class="st" x="390" y="38" text-anchor="middle">Shared secret key</text>
+<path class="sd" d="M330 52V108H250V172" marker-end="url(#m2b)"/><path class="sd" d="M450 52V108H510V172" marker-end="url(#m2b)"/>
+<path class="sl" d="M65 62V196H190" marker-end="url(#m2)"/><text class="sm" x="74" y="130">Plaintext</text>
+<rect class="sb" x="190" y="174" width="120" height="44" rx="10"/><text class="st" x="250" y="202" text-anchor="middle">Encryption</text>
+<path class="sl" d="M310 196H450" marker-end="url(#m2)"/><text class="sm" x="380" y="186" text-anchor="middle">Ciphertext</text>
+<rect class="sb" x="450" y="174" width="120" height="44" rx="10"/><text class="st" x="510" y="202" text-anchor="middle">Decryption</text>
+<path class="sl" d="M570 196H690V64" marker-end="url(#m2)"/><text class="sm" x="698" y="130">Plaintext</text></svg>
+<figcaption>Slide 12 — نفس الـ key بيدخل على Encryption وعلى Decryption</figcaption></div>
+<ol>
+<li>Alice و Bob <b>يتفقوا على key واحد</b> سري قبل أي رسالة.</li>
+<li>Alice تشفّر الـ Plaintext بالـ key ده.</li>
+<li>الـ Ciphertext يتبعت.</li>
+<li>Bob يفك بـ <b>نفس الـ key</b> ويرجع الـ Plaintext.</li>
+</ol>
+<div class="box mem"><span class="lbl">القاعدة الرياضية (Slide 15)</span><p dir="ltr" class="mono" style="display:block;background:none;padding:0">Ke = Kd = K<br>P = D( E(P, Ke), K )</p><p>اقرأها: "لو شفّرت P بالـ key K وبعدين فكيت بنفس الـ K، هترجع P".</p></div>
+<div class="box ana"><span class="lbl">تشبيه</span><p>مفتاح شقة واحد، عملت منه <b>نسخة</b> لصاحبك. المفتاح بيقفل وبيفتح. المشكلة: إزاي توصّل النسخة لصاحبك من غير ما حد يسرقها في الطريق؟ ده بالظبط معنى <mark>"exchanged beforehand by some other secure method"</mark>.</p></div>
+<p class="ltr"><span class="x">extra</span> Pros: fast. Cons: key distribution problem; with n users you need n(n−1)/2 keys (10 users → 45).</p>
+
+<h4>6B · Asymmetric Key Cryptography (Slides 13–14)</h4>
+<div class="box def"><span class="lbl">Slide wording</span><ul>
+<li>Two <mark>different keys</mark> are used to encrypt and decrypt the message.</li>
+<li><mark>Receiver generates</mark> a public and private key pair.</li>
+<li>Receiver <mark>broadcasts the public key</mark>.</li>
+<li>Encryption is done by the <mark>public key</mark> and the <mark>private key</mark> is used for decryption.</li></ul></div>
+<div class="fig"><svg viewBox="0 0 780 250" role="img" aria-label="Alice encrypts with Bob's public key, Bob decrypts with his private key">
+<defs><marker id="m3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ah"/></marker><marker id="m3b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ah2"/></marker></defs>
+<rect class="sb" x="10" y="18" width="110" height="44" rx="10"/><text class="st" x="65" y="46" text-anchor="middle">Alice</text>
+<rect class="sb" x="635" y="18" width="110" height="44" rx="10"/><text class="st" x="690" y="46" text-anchor="middle">Bob</text>
+<rect class="sb2" x="165" y="38" width="170" height="38" rx="19"/><text class="st" x="250" y="62" text-anchor="middle">Bob's public key</text>
+<text class="sm" x="250" y="16" text-anchor="middle">To the public</text><path class="sd" d="M250 38V22" marker-end="url(#m3b)"/>
+<rect class="sb2" x="425" y="38" width="170" height="38" rx="19"/><text class="st" x="510" y="62" text-anchor="middle">Bob's private key</text>
+<path class="sd" d="M250 76V172" marker-end="url(#m3b)"/><path class="sd" d="M510 76V172" marker-end="url(#m3b)"/>
+<path class="sl" d="M65 62V196H190" marker-end="url(#m3)"/><text class="sm" x="74" y="130">Plaintext</text>
+<rect class="sb" x="190" y="174" width="120" height="44" rx="10"/><text class="st" x="250" y="202" text-anchor="middle">Encryption</text>
+<path class="sl" d="M310 196H450" marker-end="url(#m3)"/><text class="sm" x="380" y="186" text-anchor="middle">Ciphertext</text>
+<rect class="sb" x="450" y="174" width="120" height="44" rx="10"/><text class="st" x="510" y="202" text-anchor="middle">Decryption</text>
+<path class="sl" d="M570 196H690V64" marker-end="url(#m3)"/><text class="sm" x="698" y="130">Plaintext</text></svg>
+<figcaption>Slide 14 — Public key للتشفير ويتوزّع للناس، Private key للفك ويفضل مع Bob</figcaption></div>
+<ol>
+<li><b>Bob (الـ Receiver)</b> يعمل زوج مفاتيح: Public + Private.</li>
+<li>Bob <b>يعلن الـ Public key</b> للكل (To the public).</li>
+<li>Alice تشفّر بـ <b>Bob's public key</b>.</li>
+<li>الـ Ciphertext يتبعت.</li>
+<li>Bob يفك بـ <b>Bob's private key</b> اللي معاه هو بس.</li>
+</ol>
+<div class="box mem"><span class="lbl">القاعدة الرياضية (Slide 15)</span><p dir="ltr" class="mono" style="display:block;background:none;padding:0">Ke ≠ Kd<br>P = D( E(P, Ke), Kd )</p></div>
+<div class="box ana"><span class="lbl">تشبيه</span><p><b>قفل مفتوح (padlock)</b>: بتوزّع قفلك المفتوح على الناس كلها، أي حد يحط رسالته في صندوق ويقفله بيه. لكن <b>المفتاح</b> الوحيد اللي يفتح القفل معاك إنت بس. أو صندوق البريد: أي حد يرمي فيه جواب، وصاحبه بس اللي يفتحه.</p></div>
+<div class="box trap"><span class="lbl">فخاخ</span><ul>
+<li>اللي <b>بيولّد</b> الـ key pair هو الـ <b>Receiver</b> مش الـ Sender.</li>
+<li>اللي بيتوزّع هو الـ <b>public</b> بس. الـ private مش بيطلع أبدًا.</li>
+<li>التشفير بـ <b>receiver's public key</b>، والفك بـ <b>receiver's private key</b>.</li>
+<li>لو شفّرت بـ public key بتاع Bob، مفيش حد (حتى Alice) يقدر يفكها غير Bob.</li>
+</ul></div>
+<p class="ltr"><span class="x">extra</span> Solves key distribution problem; slower than symmetric; n users need 2n keys. Digital signatures (slide 4) use the private key to sign and the public key to verify.</p>
+
+<h4>6C · Symmetric vs Asymmetric</h4>
+<div class="tw"><table dir="ltr"><thead><tr><th>Feature</th><th>Symmetric</th><th>Asymmetric</th></tr></thead><tbody>
+<tr><td>Number of keys</td><td><b>One</b> (same key)</td><td><b>Two</b> (public + private)</td></tr>
+<tr><td>Key relation</td><td>Ke = Kd = K</td><td>Ke ≠ Kd</td></tr>
+<tr><td>Formula</td><td>P = D(E(P,Ke),K)</td><td>P = D(E(P,Ke),Kd)</td></tr>
+<tr><td>Who knows what</td><td>Both sender &amp; receiver know the common key</td><td>Everyone knows the public key; only the receiver knows the private key</td></tr>
+<tr><td>Key exchange</td><td>Must be exchanged <b>beforehand</b> by another secure method</td><td>Receiver <b>broadcasts</b> the public key</td></tr>
+<tr><td>Who generates keys?</td><td>Agreed by both</td><td>The <b>receiver</b></td></tr>
+<tr><td>Examples (slide 15)</td><td>DES, AES, RC4, …</td><td>RSA, ElGamal, Diffie-Hellman, …</td></tr>
+</tbody></table></div>
+</div></details>
+
+<!-- 7 -->
+<details class="sec"><summary><span class="num">7</span><h3>Modern Cryptography Taxonomy <span class="en" style="font-weight:600;color:var(--muted)">(Slide 15)</span></h3></summary><div class="body">
+<div class="tax" role="img" aria-label="Modern cryptography tree">
+<span class="root">Modern Cryptography</span>
+<div class="cols">
+<div class="col"><span class="n1">Symmetric</span>
+<div class="subs">
+<div class="sub"><b>Block</b><ul><li>DES</li><li>Triple DES</li><li class="red">AES</li><li>Blowfish</li><li>CASTS</li><li>IDEA</li><li>Serpent</li><li>Twofish</li></ul></div>
+<div class="sub"><b>Stream</b><ul><li>RC4</li><li>BMGL</li><li>SEAL</li><li>SNOW</li><li>SOBER</li></ul></div>
+</div>
+<div class="rule">Ke = Kd = K<br>P = D(E(P,Ke),K)</div></div>
+<div class="col"><span class="n1 as">Asymmetric</span>
+<div class="sub"><ul><li>RSA</li><li>ElGamal</li><li>Diffie-Hellman</li><li>Rabin</li><li>ECDSA</li><li>XTR</li></ul></div>
+<div class="rule">Ke ≠ Kd<br>P = D(E(P,Ke),Kd)</div></div>
+</div></div>
+<p>الأرقام اللي تتسأل: <b>8 Block + 5 Stream</b> تحت Symmetric، و<b>6</b> تحت Asymmetric. الـ <mark>AES</mark> كان مكتوب بالأحمر في الـ slide (هو الأهم والأحدث). "CASTS" مكتوبة كده في الـ slide، والاسم الأصلي CAST <span class="x">extra</span>.</p>
+<div class="box ana"><span class="lbl">Block vs Stream <span class="x">extra</span></span><p><b>Block</b> = بيشفّر الداتا على <b>دفعات ثابتة الحجم</b> (زي ما تنقل أثاث في كراتين). <b>Stream</b> = بيشفّر <b>حرف/بت ورا التاني</b> في مجرى متواصل (زي صنبور مياه).</p></div>
+<div class="box trap"><span class="lbl">فخاخ</span><ul>
+<li>تقسيمة Block/Stream موجودة <b>تحت Symmetric بس</b>، مش تحت Asymmetric.</li>
+<li>الـ <b>RC4</b> Stream، مش Block. والـ <b>IDEA / Twofish / Serpent / Blowfish</b> Block.</li>
+<li><span class="x">extra</span> الـ slide حاطّة ECDSA و Diffie-Hellman تحت Asymmetric. اكتبهم كده في الامتحان.</li>
+</ul></div>
+</div></details>
+
+<!-- 8 -->
+<details class="sec"><summary><span class="num">8</span><h3>How Everything Connects</h3></summary><div class="body">
+<ul>
+<li><b>Cryptography</b> بتحقق <b>4 services</b>، وتنفيذها بيحتاج <b>Cipher + Key</b>.</li>
+<li>الـ Cipher بيشتغل بـ <b>Substitution</b> أو <b>Transposition</b> (الاتنين بيحوّلوا Plaintext → Ciphertext).</li>
+<li>الـ Key بيحدد النوع: <b>مفتاح واحد = Symmetric</b>، <b>مفتاحين = Asymmetric</b>.</li>
+<li><b>Non-repudiation</b> ← <b>Digital Signature</b> (Slide 4).</li>
+<li><b>Symmetric</b> يحتاج secure key exchange beforehand، أما <b>Asymmetric</b> فيحلّها بإعلان الـ public key.</li>
+<li><b>Caesar</b> ⊂ <b>Substitution</b>. <b>Zigzag</b> مثال على <b>Transposition</b>.</li>
+<li><b>AES</b> ⊂ <b>Block</b> ⊂ <b>Symmetric</b> ⊂ <b>Modern</b>.</li>
+</ul>
+</div></details>
+
+<!-- 9 -->
+<details class="sec"><summary><span class="num">9</span><h3>High-Yield Details Exams Love</h3></summary><div class="body">
+<ol>
+<li>التعريف: <b>art of protecting information</b> + <b>transforming</b> plaintext into <b>cipher/ciphertext</b>.</li>
+<li>Slide 2 بتذكر: <b>Confidentiality, Integrity, Accuracy</b>.</li>
+<li>الـ services: <b>Confidentiality (Privacy)، Data Integrity، Authentication (Proof of identity)، Non-repudiation</b>.</li>
+<li>Integrity = <b>delete, add, modify</b>. Non-repudiation = <b>Digital Signature</b>.</li>
+<li>6 terms: Plain Text, Cipher Text, <b>Cipher = algorithm</b>, Encryption, Decryption, <b>Key</b>.</li>
+<li>Key = "sequence that controls the operation and behavior of the cryptographic algorithm".</li>
+<li>Caesar = shift <b>3</b>، يعني A→D. الأمثلة: <b>FRPH KHUH = COME HERE</b>.</li>
+<li>Transposition مثال: <b>Come home tomorrow → cmhmtmrooeoeoorw</b>.</li>
+<li>Symmetric: <b>same key</b>، <b>both know</b> it، <b>exchanged beforehand</b> by a secure method.</li>
+<li>Asymmetric: <b>two keys</b>، receiver <b>generates</b> pair، <b>broadcasts public</b>، <b>public encrypts / private decrypts</b>.</li>
+<li>Formulas: <b>Ke=Kd=K</b> و <b>Ke≠Kd</b>.</li>
+<li>Symmetric Block: DES, Triple DES, <b>AES</b>, Blowfish, CASTS, IDEA, Serpent, Twofish.</li>
+<li>Symmetric Stream: RC4, BMGL, SEAL, SNOW, SOBER.</li>
+<li>Asymmetric: RSA, ElGamal, Diffie-Hellman, Rabin, ECDSA, XTR.</li>
+</ol>
+</div></details>
+</section>
+<section class="panel" id="p-summary" hidden dir="rtl">
+<h2 class="ph">Phase 2 · Smart Summary</h2>
+<p class="lede">High-yield فقط. من الفكرة الرئيسية للتفاصيل، والكلمات المهمة bold، وكل جزء ليه <b>Memory trigger</b>.</p>
+
+<details class="sec" open><summary><span class="num">1</span><h3>Cryptography = الفكرة</h3></summary><div class="body">
+<ul>
+<li><b>Definition:</b> <b>art of protecting information</b> بـ <b>transforming</b> الـ <b>plaintext</b> لـ <b>cipher/ciphertext</b>.
+  <ul><li>بتوفّر: <b>Confidentiality, Integrity, Accuracy</b> (Slide 2).</li></ul></li>
+</ul>
+<div class="box mem"><span class="lbl">Trigger</span>خزنة + مفتاح: الرسالة جوّه، والمفتاح مع صاحبها.</div>
+</div></details>
+
+<details class="sec"><summary><span class="num">2</span><h3>4 Services</h3></summary><div class="body">
+<ul>
+<li><b>Confidentiality / Privacy</b> → المحتوى للمصرّح لهم بس <span class="en">(who reads)</span></li>
+<li><b>Data Integrity</b> → منع <b>delete / add / modify</b> من غير مصرّح <span class="en">(was it changed)</span></li>
+<li><b>Authentication</b> (Proof of identity) → إثبات هوية الطرف المصرّح <span class="en">(who are you)</span></li>
+<li><b>Non-repudiation</b> → منع الإنكار عن طريق <b>Digital Signature</b> <span class="en">(can you deny)</span></li>
+</ul>
+<div class="box mem"><span class="lbl">Trigger</span>"<b>Cairo Is Always Noisy</b>" = <b>C</b>onfidentiality, <b>I</b>ntegrity, <b>A</b>uthentication, <b>N</b>on-repudiation. وبالأسئلة: <b>اقرا · اتغيّر · إنت مين · أنكر</b>.</div>
+</div></details>
+
+<details class="sec"><summary><span class="num">3</span><h3>6 Basic Terms</h3></summary><div class="body">
+<ul>
+<li><b>Plain Text</b> = قبل التشفير · <b>Cipher Text</b> = بعده</li>
+<li><b>Cipher</b> = <b>algorithm</b></li>
+<li><b>Encryption</b> = plain → cipher (process) · <b>Decryption</b> = cipher → plain (process)</li>
+<li><b>Key</b> = sequence بتتحكم في <b>operation &amp; behavior</b> الخوارزمية</li>
+</ul>
+<div class="box mem"><span class="lbl">Trigger</span>Cipher = نوع القفل، Key = المفتاح. الاتنين مع بعض = الماكينة.</div>
+</div></details>
+
+<details class="sec"><summary><span class="num">4</span><h3>Model</h3></summary><div class="body">
+<ul><li><b>Sender → Encryption → Ciphertext → Decryption → Receiver</b>، والـ Plaintext واحد في الطرفين.</li></ul>
+</div></details>
+
+<details class="sec"><summary><span class="num">5</span><h3>2 Techniques</h3></summary><div class="body">
+<ul>
+<li><b>Substitution</b> → استبدال الحروف (بحروف/أرقام/رموز)
+  <ul><li><b>Caesar</b> = special case، <b>shift 3</b>، A→D</li>
+  <li>مثال: <b>COME HERE → FRPH KHUH</b></li>
+  <li>الفك: ارجع <b>3 لورا</b></li></ul></li>
+<li><b>Transposition</b> → <b>permutation</b> لأماكن الحروف (مفيش استبدال بسيط)
+  <ul><li>مثال: <b>Come home tomorrow → cmhmtmrooeoeoorw</b> (zigzag، فوق ثم تحت)</li></ul></li>
+</ul>
+<div class="box mem"><span class="lbl">Trigger</span><b>S</b>ubstitution = <b>S</b>wap letters. <b>T</b>ransposition = <b>T</b>urn around (positions).</div>
+</div></details>
+
+<details class="sec"><summary><span class="num">6</span><h3>2 Types</h3></summary><div class="body">
+<ul>
+<li><b>Symmetric</b> → <b>same key</b> · both know it · <b>exchanged beforehand</b> securely · <span class="en mono">Ke = Kd = K</span></li>
+<li><b>Asymmetric</b> → <b>two keys</b> · receiver <b>generates</b> pair · <b>broadcasts public</b> · public encrypts, private decrypts · <span class="en mono">Ke ≠ Kd</span></li>
+</ul>
+<div class="box mem"><span class="lbl">Trigger</span><b>Sym</b>metric = <b>Same</b> key. قفل مفتوح بيتوزّع (public) والمفتاح معاك (private).</div>
+</div></details>
+
+<details class="sec"><summary><span class="num">7</span><h3>Modern Taxonomy</h3></summary><div class="body">
+<ul>
+<li><b>Symmetric</b>
+  <ul><li><b>Block (8):</b> DES, Triple DES, <b>AES</b>, Blowfish, CASTS, IDEA, Serpent, Twofish</li>
+  <li><b>Stream (5):</b> RC4, BMGL, SEAL, SNOW, SOBER</li></ul></li>
+<li><b>Asymmetric (6):</b> RSA, ElGamal, Diffie-Hellman, Rabin, ECDSA, XTR</li>
+</ul>
+<div class="box mem"><span class="lbl">Trigger</span>8 + 5 + 6 = <b>19</b> algorithms. AES = الأحمر.</div>
+</div></details>
+</section>
+
+<section class="panel" id="p-memory" hidden dir="rtl">
+<h2 class="ph">Phase 3 · Memory Optimization</h2>
+<p class="lede">Chunking، mnemonics، جداول مقارنة، فخاخ، وخطة Spaced Repetition. اقفل الصفحة وجرّب تكتب كل chunk من دماغك قبل ما تراجع.</p>
+
+<details class="sec" open><summary><span class="num">1</span><h3>Chunking · قسّم الـ Section لـ 5 chunks</h3></summary><div class="body">
+<p>المخ بيحفظ حوالي 4–7 حاجات في نفس الوقت، فبنقسّم لـ <b>أرقام صغيرة</b>:</p>
+<div class="tw"><table dir="ltr"><thead><tr><th>Chunk</th><th>Number</th><th>Content</th></tr></thead><tbody>
+<tr><td>A · Services</td><td>4</td><td>Confidentiality · Integrity · Authentication · Non-repudiation</td></tr>
+<tr><td>B · Terms</td><td>6</td><td>Plain, Cipher text, Cipher, Encryption, Decryption, Key</td></tr>
+<tr><td>C · Techniques</td><td>2</td><td>Substitution (Caesar) · Transposition</td></tr>
+<tr><td>D · Types</td><td>2</td><td>Symmetric (same key) · Asymmetric (public/private)</td></tr>
+<tr><td>E · Algorithms</td><td>8 + 5 + 6</td><td>Block · Stream · Asymmetric</td></tr>
+</tbody></table></div>
+<div class="box mem"><span class="lbl">Master code</span><p dir="ltr" class="mono" style="display:block;background:none;padding:0;font-size:1.1rem">4 – 6 – 2 – 2 – (8 / 5 / 6)</p></div>
+</div></details>
+
+<details class="sec"><summary><span class="num">2</span><h3>Mnemonics</h3></summary><div class="body">
+<div class="grid">
+<div class="tile"><h4>4 Services</h4><p dir="ltr"><b>C</b>airo <b>I</b>s <b>A</b>lways <b>N</b>oisy</p><p>Confidentiality · Integrity · Authentication · Non-repudiation</p></div>
+<div class="tile"><h4>Integrity operations</h4><p dir="ltr"><b>DAM</b>: <b>D</b>elete · <b>A</b>dd · <b>M</b>odify</p><p>السد (dam) بيمنع أي حاجة تدخل أو تخرج.</p></div>
+<div class="tile"><h4>6 Terms</h4><p dir="ltr"><b>P</b>lease <b>C</b>all <b>C</b>hris <b>E</b>very <b>D</b>ay <b>K</b>indly</p><p>Plain · Cipher text · Cipher · Encryption · Decryption · Key</p></div>
+<div class="tile"><h4>Caesar</h4><p dir="ltr"><b>A → D</b> ("ABCD": A becomes D)</p><p>تشفير = <b>+3</b> لقدّام. فك = <b>−3</b> لورا.</p></div>
+<div class="tile"><h4>Symmetric vs Asymmetric</h4><p dir="ltr"><b>Sym</b> = <b>Same</b> key (Ke = Kd)</p><p>Asymmetric = <b>A</b>nother (different) key (Ke ≠ Kd).</p></div>
+<div class="tile"><h4>Asymmetric roles</h4><p dir="ltr"><b>Pub</b>lic <b>locks</b> · <b>Pri</b>vate <b>opens</b></p><p>"Pub" مفتوح للكل، "Private" ليك لوحدك.</p></div>
+<div class="tile"><h4>Block ciphers (8)</h4><p dir="ltr"><b>D T A B C I S T</b></p><p dir="ltr">"<b>D</b>ogs <b>T</b>aste <b>A</b>pples, <b>B</b>ananas, <b>C</b>arrots, <b>I</b>ce-cream, <b>S</b>weets, <b>T</b>reats"</p><p>DES · Triple DES · AES · Blowfish · CASTS · IDEA · Serpent · Twofish</p></div>
+<div class="tile"><h4>Stream ciphers (5)</h4><p dir="ltr"><b>R B S S S</b>: "<b>R</b>eally <b>B</b>ig <b>S</b>nakes <b>S</b>leep <b>S</b>oundly"</p><p>RC4 · BMGL · SEAL · SNOW · SOBER</p></div>
+<div class="tile"><h4>Asymmetric (6)</h4><p dir="ltr"><b>RED REX</b> (the dinosaur)</p><p dir="ltr"><b>R</b>SA · <b>E</b>lGamal · <b>D</b>iffie-Hellman · <b>R</b>abin · <b>E</b>CDSA · <b>X</b>TR</p></div>
+<div class="tile"><h4>Non-repudiation</h4><p dir="ltr"><b>Non-repudiation = Name on the dotted line</b></p><p>التوقيع الرقمي = إمضاء الشهر العقاري.</p></div>
+</div>
+</div></details>
+
+<details class="sec"><summary><span class="num">3</span><h3>Comparison Tables</h3></summary><div class="body">
+<h4>Terms اللي بتتلخبط</h4>
+<div class="tw"><table dir="ltr"><thead><tr><th>Term</th><th>Is it a…</th><th>One-line meaning</th></tr></thead><tbody>
+<tr><td>Cipher</td><td>algorithm</td><td>The method that encrypts</td></tr>
+<tr><td>Ciphertext</td><td>message</td><td>Output after encryption</td></tr>
+<tr><td>Encryption</td><td>process</td><td>Plain → cipher</td></tr>
+<tr><td>Decryption</td><td>process</td><td>Cipher → plain</td></tr>
+<tr><td>Key</td><td>secret value</td><td>Controls the algorithm</td></tr>
+</tbody></table></div>
+<h4>Services مقابل بعض</h4>
+<div class="tw"><table dir="ltr"><thead><tr><th></th><th>Confidentiality</th><th>Integrity</th><th>Authentication</th><th>Non-repudiation</th></tr></thead><tbody>
+<tr><td>Protects</td><td>Reading</td><td>Content changes</td><td>Identity</td><td>Denial</td></tr>
+<tr><td>Threat</td><td>Unauthorized access</td><td>Delete / add / modify</td><td>Impersonation</td><td>"I didn't do it"</td></tr>
+<tr><td>Slide hint</td><td>privacy</td><td>unauthorized change</td><td>prove identity</td><td>Digital Signature</td></tr>
+</tbody></table></div>
+<h4>Substitution vs Transposition</h4>
+<div class="tw"><table dir="ltr"><thead><tr><th></th><th>Substitution</th><th>Transposition</th></tr></thead><tbody>
+<tr><td>Changes</td><td>Letters</td><td>Positions</td></tr>
+<tr><td>Output letters</td><td>Different</td><td>Same</td></tr>
+<tr><td>Example</td><td>Caesar</td><td>Zigzag</td></tr>
+</tbody></table></div>
+<h4>Symmetric vs Asymmetric</h4>
+<div class="tw"><table dir="ltr"><thead><tr><th></th><th>Symmetric</th><th>Asymmetric</th></tr></thead><tbody>
+<tr><td>Keys</td><td>1 shared</td><td>2 (public + private)</td></tr>
+<tr><td>Relation</td><td>Ke = Kd = K</td><td>Ke ≠ Kd</td></tr>
+<tr><td>Key exchange</td><td>beforehand, secure</td><td>public key broadcast</td></tr>
+<tr><td>Examples</td><td>DES, AES, RC4</td><td>RSA, ElGamal, DH</td></tr>
+</tbody></table></div>
+<h4>Block vs Stream <span class="x">extra</span></h4>
+<div class="tw"><table dir="ltr"><thead><tr><th></th><th>Block</th><th>Stream</th></tr></thead><tbody>
+<tr><td>Processes</td><td>Fixed-size chunks</td><td>One bit/char at a time</td></tr>
+<tr><td>Count in slide</td><td>8</td><td>5</td></tr>
+<tr><td>Examples</td><td>AES, DES, IDEA</td><td>RC4, SEAL, SNOW</td></tr>
+</tbody></table></div>
+</div></details>
+
+<details class="sec"><summary><span class="num">4</span><h3>Common Mistakes &amp; Traps</h3></summary><div class="body">
+<div class="box trap"><span class="lbl">اتحذّر</span><ol>
+<li>تكتب Cipher بمعنى Ciphertext في تعريف الـ terms. الصح: <b>Cipher = algorithm</b>.</li>
+<li>تنسى <b>Accuracy</b> في Slide 2 أو تحط Availability بداله.</li>
+<li>تقول Caesar Transposition. هو <b>Substitution</b>.</li>
+<li>تفك Caesar بـ +3 بدل <b>−3</b>.</li>
+<li>تنسى الـ <b>wrap-around</b> (X Y Z → A B C).</li>
+<li>تقول إن Transposition بتغيّر الحروف. هي بتغيّر <b>الأماكن</b>.</li>
+<li>تقول إن الـ <b>sender</b> بيولّد الـ key pair. اللي بيولّد هو <b>Receiver</b>.</li>
+<li>تقول إن الـ private key بيتوزّع. الـ <b>public</b> هو اللي بيتوزّع.</li>
+<li>تحط RC4 تحت Block. هو <b>Stream</b>.</li>
+<li>تلخبط بين <b>Authentication</b> و <b>Non-repudiation</b>.</li>
+<li>تنسى إن مفتاح Symmetric لازم يتبادل <b>beforehand</b> بطريقة آمنة.</li>
+</ol></div>
+</div></details>
+
+<details class="sec"><summary><span class="num">5</span><h3>Spaced Repetition · جدول المراجعة</h3></summary><div class="body">
+<div class="tw"><table dir="ltr"><thead><tr><th>When</th><th>What to do</th><th>Time</th></tr></thead><tbody>
+<tr><td>Day 0</td><td>اقرا Explanation مرة، وبعدين اقفل واكتب الـ 4 services والـ 6 terms من الذاكرة.</td><td>45 min</td></tr>
+<tr><td>Day 1</td><td>Flashcards كلها + أول 20 MCQ.</td><td>25 min</td></tr>
+<tr><td>Day 3</td><td>اكتب Caesar و Zigzag examples بإيدك، وجاوب الـ Written القصيرة من غير ما تبص.</td><td>30 min</td></tr>
+<tr><td>Day 7</td><td>كل الـ MCQs (Hard + Tricky أولًا) + الـ Long questions.</td><td>40 min</td></tr>
+<tr><td>Day 14</td><td>Revision Sheet + اللي غلطت فيه بس.</td><td>20 min</td></tr>
+<tr><td>Night before</td><td>Night-before cheat sheet مرة واحدة، وبعدين نوم.</td><td>15 min</td></tr>
+</tbody></table></div>
+<div class="box key"><span class="lbl">Active Recall</span><p>الحفظ بيتثبّت لما <b>تسترجع</b> مش لما <b>تعيد القراءة</b>. بعد كل chunk اسأل نفسك: "إيه الـ 4 services؟ إيه الفرق بين Cipher و Ciphertext؟ إزاي أفك FRPH KHUH؟" وبعدين تأكد.</p></div>
+</div></details>
+
+<details class="sec" open><summary><span class="num">6</span><h3>Flashcards</h3></summary><div class="body">
+<p>اضغط على الكارت عشان يتقلب. استخدم "Hard" للكروت اللي غلطت فيها عشان تراجعها تاني.</p>
+<div class="fcn" style="justify-content:space-between;margin-bottom:4px"><span id="fcCount" class="sm-btn" style="border:0;background:none"></span><span><button class="sm-btn" id="fcFilter" type="button" aria-pressed="false">Show only Hard</button></span></div>
+<div class="fcw"><div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard, press to flip">
+<div class="face front" dir="auto"><small>Question</small><div id="fcQ"></div></div>
+<div class="face back" dir="auto"><small>Answer</small><div id="fcA"></div></div></div></div>
+<div class="fcn"><button class="fb" id="fcPrev" type="button">Prev</button><button class="fb" id="fcHard" type="button" aria-pressed="false">Mark Hard</button><button class="fb" id="fcShuf" type="button">Shuffle</button><button class="fb" id="fcNext" type="button">Next</button></div>
+</div></details>
+</section>
+<section class="panel" id="p-mcq" hidden>
+<h2 class="ph">Phase 4 · MCQs <span class="x" style="font-size:.7rem">40 questions</span></h2>
+<p class="lede" dir="rtl">اضغط على اختيار عشان تشوف الإجابة والتفسير. الاختيارات بتتخلط كل مرة عشان متحفظش مكان الإجابة. <span class="x">extra</span> معناها السؤال بيعتمد على معلومة من برّه الـ slides.</p>
+<div class="score" id="score"><div class="row"><span id="sAns">Answered 0 / 40</span><span id="sOk">Correct 0</span><span id="sAcc">Accuracy –</span></div><div class="pbar"><i id="sBar"></i></div></div>
+<div class="ctrls" role="group" aria-label="Filters">
+<button class="fb" data-lv="all" aria-pressed="true">All</button><button class="fb" data-lv="easy" aria-pressed="false">Easy</button><button class="fb" data-lv="medium" aria-pressed="false">Medium</button><button class="fb" data-lv="hard" aria-pressed="false">Hard</button><button class="fb" data-lv="tricky" aria-pressed="false">Tricky</button>
+<span style="flex:1"></span><button class="fb" id="mShuf" type="button">Shuffle</button><button class="fb" id="mReveal" type="button" aria-pressed="false">Show all answers</button><button class="fb" id="mReset" type="button">Reset</button></div>
+<div id="mList"></div>
+<div class="box key" id="mDone" hidden dir="rtl"><span class="lbl">Result</span><p id="mDoneTxt"></p></div>
+</section>
+
+<section class="panel" id="p-written" hidden>
+<h2 class="ph">Phase 4 · Written Questions</h2>
+<p class="lede" dir="rtl">اكتب إجابتك الأول على ورقة، وبعدين افتح الـ model answer وقارن. الإجابات مكتوبة بالإنجليزي بصيغة الامتحان.</p>
+
+<h3 style="margin:18px 0 10px">Short-answer questions</h3>
+
+<details class="wq"><summary><span class="mk">2 marks</span><span class="t">S1. Define cryptography.</span></summary><div class="ans">
+<h5>Model answer</h5>
+<p>Cryptography is the <b>art of protecting information</b> by <b>transforming</b> the original message, called <b>plaintext</b>, into an encoded message, called a <b>cipher</b> or <b>ciphertext</b>. It provides confidentiality, integrity and accuracy.</p>
+<div class="box mem" dir="rtl"><span class="lbl">المصحح بيدوّر على</span>art · protecting · transforming · plaintext → ciphertext</div></div></details>
+
+<details class="wq"><summary><span class="mk">4 marks</span><span class="t">S2. List the four services provided by cryptography and explain each in one sentence.</span></summary><div class="ans">
+<h5>Model answer</h5>
+<ol>
+<li><b>Confidentiality (Privacy):</b> keeps the information content from everyone except the persons authorized to know it.</li>
+<li><b>Data Integrity:</b> protects information from being deleted, added to or modified by unauthorized persons.</li>
+<li><b>Authentication (Proof of identity):</b> proves the identity of the (authorized) party handling the data.</li>
+<li><b>Non-repudiation:</b> prevents a person from denying that they did something, through their digital signature.</li></ol></div></details>
+
+<details class="wq"><summary><span class="mk">3 marks</span><span class="t">S3. Define the following terms: plaintext, ciphertext, cipher, encryption, decryption, key.</span></summary><div class="ans">
+<h5>Model answer</h5>
+<ul><li><b>Plaintext:</b> the message before encryption.</li><li><b>Ciphertext:</b> the message after encryption.</li><li><b>Cipher:</b> the encryption algorithm.</li><li><b>Encryption:</b> the process of converting plaintext to ciphertext.</li><li><b>Decryption:</b> the process of converting ciphertext back to the original plaintext.</li><li><b>Key:</b> a sequence that controls the operation and behavior of the cryptographic algorithm.</li></ul></div></details>
+
+<details class="wq"><summary><span class="mk">4 marks</span><span class="t">S4. What is the Caesar cipher? Encrypt "COME HERE" with it and show how to decrypt the result.</span></summary><div class="ans">
+<h5>Model answer</h5>
+<p>The Caesar cipher is a special case of the <b>substitution technique</b> in which each alphabet of the message is replaced by the alphabet <b>three places down the line</b> (A→D, B→E, … X→A, Y→B, Z→C).</p>
+<pre>Plain : C O M E   H E R E
+Cipher: F R P H   K H U H</pre>
+<p><b>Decryption:</b> replace each alphabet of the ciphertext by the alphabet three places back: F→C, R→O, P→M, H→E, K→H, H→E, U→R, H→E, which gives COME HERE.</p></div></details>
+
+<details class="wq"><summary><span class="mk">3 marks</span><span class="t">S5. Differentiate between substitution and transposition techniques.</span></summary><div class="ans">
+<h5>Model answer</h5>
+<p><b>Substitution</b> replaces the characters of the plaintext with other characters, numbers or symbols (e.g. Caesar cipher: COME HERE → FRPH KHUH). <b>Transposition</b> does not simply replace one alphabet with another; it performs a <b>permutation</b> over the plaintext alphabets, so the same letters appear in a different order (e.g. "Come home tomorrow" → cmhmtmrooeoeoorw).</p></div></details>
+
+<details class="wq"><summary><span class="mk">3 marks</span><span class="t">S6. State three differences between symmetric and asymmetric key cryptography.</span></summary><div class="ans">
+<h5>Model answer</h5>
+<div class="tw"><table><thead><tr><th>Point</th><th>Symmetric</th><th>Asymmetric</th></tr></thead><tbody>
+<tr><td>Keys</td><td>Same key for encryption and decryption (Ke = Kd = K)</td><td>Two different keys: public and private (Ke ≠ Kd)</td></tr>
+<tr><td>Key exchange</td><td>Common key must be exchanged beforehand by another secure method</td><td>Receiver generates the key pair and broadcasts the public key</td></tr>
+<tr><td>Usage</td><td>Both sender and receiver know the key</td><td>Public key encrypts, private key (known only to receiver) decrypts</td></tr></tbody></table></div></div></details>
+
+<details class="wq"><summary><span class="mk">4 marks</span><span class="t">S7. Classify each algorithm as symmetric-block, symmetric-stream or asymmetric: DES, RC4, RSA, AES, Diffie-Hellman, SEAL, IDEA, Rabin.</span></summary><div class="ans">
+<h5>Model answer</h5>
+<div class="tw"><table><thead><tr><th>Algorithm</th><th>Class</th></tr></thead><tbody>
+<tr><td>DES</td><td>Symmetric · Block</td></tr><tr><td>RC4</td><td>Symmetric · Stream</td></tr><tr><td>RSA</td><td>Asymmetric</td></tr><tr><td>AES</td><td>Symmetric · Block</td></tr>
+<tr><td>Diffie-Hellman</td><td>Asymmetric</td></tr><tr><td>SEAL</td><td>Symmetric · Stream</td></tr><tr><td>IDEA</td><td>Symmetric · Block</td></tr><tr><td>Rabin</td><td>Asymmetric</td></tr></tbody></table></div></div></details>
+
+<details class="wq"><summary><span class="mk">2 marks</span><span class="t">S8. What is non-repudiation and how is it achieved?</span></summary><div class="ans">
+<h5>Model answer</h5>
+<p>Non-repudiation is a cryptographic service used to <b>prevent a person from denying</b> that they did something (for example, sending a message). It is achieved through the person's <b>digital signature</b>.</p></div></details>
+
+<details class="wq"><summary><span class="mk">2 marks</span><span class="t">S9. Write the mathematical relation of symmetric and asymmetric encryption.</span></summary><div class="ans">
+<h5>Model answer</h5>
+<pre>Symmetric  : Ke = Kd = K     P = D( E(P, Ke), K  )
+Asymmetric : Ke ≠ Kd         P = D( E(P, Ke), Kd )</pre>
+<p>P = plaintext, E = encryption, D = decryption, Ke = encryption key, Kd = decryption key.</p></div></details>
+
+<details class="wq"><summary><span class="mk">3 marks</span><span class="t">S10. Draw and label the basic model of symmetric key encryption between Alice and Bob.</span></summary><div class="ans">
+<h5>Model answer</h5>
+<pre>              [ Shared secret key K ]
+                 |               |
+ Alice --Plaintext--> [Encryption] --Ciphertext--> [Decryption] --Plaintext--> Bob</pre>
+<p>The same shared secret key is used by Encryption and by Decryption; it must be exchanged beforehand through another secure method.</p></div></details>
+
+<h3 style="margin:26px 0 10px">Long-form questions</h3>
+
+<details class="wq"><summary><span class="mk">8 marks</span><span class="t">L1. Explain what cryptography is, the services it provides and the basic terms used.</span></summary><div class="ans">
+<h5>Model answer</h5>
+<p><b>1. Definition.</b> Cryptography is the art of protecting information by transforming the original message (plaintext) into an encoded message (cipher or ciphertext). It provides confidentiality, integrity and accuracy.</p>
+<p><b>2. Services.</b></p>
+<ul><li><b>Confidentiality / Privacy</b> – only authorized persons can access the information content.</li><li><b>Data integrity</b> – prevents unauthorized deletion, addition or modification.</li><li><b>Authentication</b> – proves the identity of the authorized party handling the data.</li><li><b>Non-repudiation</b> – prevents a person from denying an action, through a digital signature.</li></ul>
+<p><b>3. Basic terms.</b> Plaintext (message before encryption); ciphertext (message after encryption); cipher (the encryption algorithm); encryption (converting plaintext to ciphertext); decryption (converting ciphertext back to plaintext); key (a sequence that controls the operation and behavior of the algorithm).</p>
+<p><b>4. Model.</b> Sender → encryption → ciphertext → decryption → receiver; the plaintext at the receiver is identical to the one at the sender.</p></div></details>
+
+<details class="wq"><summary><span class="mk">8 marks</span><span class="t">L2. Compare substitution and transposition techniques with examples.</span></summary><div class="ans">
+<h5>Model answer</h5>
+<p><b>Substitution.</b> Characters of the plaintext are replaced by other characters, numbers or symbols. <b>Example: Caesar cipher</b>, a special case where each alphabet is replaced by the one three places down the line.</p>
+<pre>A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
+D E F G H I J K L M N O P Q R S T U V W X Y Z A B C
+COME HERE  →  FRPH KHUH   (decrypt by moving 3 places back)</pre>
+<p><b>Transposition.</b> Does not simply replace one alphabet by another; it performs a permutation over the plaintext alphabets. <b>Example:</b> "Come home tomorrow" written in a zigzag over two rows:</p>
+<pre>c . m . h . m . t . m . r .  o      top   : c m h m t m r o
+. o . e . o . e . o . o . r  w      bottom: o e o e o o r w
+Ciphertext = cmhmtmro + oeoeoorw = cmhmtmrooeoeoorw</pre>
+<div class="tw"><table><thead><tr><th>Point</th><th>Substitution</th><th>Transposition</th></tr></thead><tbody>
+<tr><td>What changes</td><td>The letters</td><td>The positions of letters</td></tr>
+<tr><td>Output letters</td><td>Different characters</td><td>Same letters, same count</td></tr>
+<tr><td>Core idea</td><td>Replacement</td><td>Permutation</td></tr></tbody></table></div></div></details>
+
+<details class="wq"><summary><span class="mk">10 marks</span><span class="t">L3. Discuss symmetric and asymmetric key cryptography: operation, key handling, formulas and examples of algorithms.</span></summary><div class="ans">
+<h5>Model answer</h5>
+<p><b>Symmetric key cryptography</b> uses the <b>same key</b> for encryption and decryption. Both sender and receiver must know the common key, which has to be exchanged beforehand by some other secure method. Relation: <b>Ke = Kd = K</b>, <b>P = D(E(P, Ke), K)</b>.</p>
+<pre>Alice --P--> [Encrypt with K] --C--> [Decrypt with K] --P--> Bob</pre>
+<p><b>Asymmetric key cryptography</b> uses <b>two different keys</b>. The receiver generates a public and a private key pair and broadcasts the public key. Encryption is done with the public key and the private key is used for decryption. Relation: <b>Ke ≠ Kd</b>, <b>P = D(E(P, Ke), Kd)</b>.</p>
+<pre>Alice --P--> [Encrypt with Bob's PUBLIC key] --C--> [Decrypt with Bob's PRIVATE key] --P--> Bob</pre>
+<p><b>Algorithms.</b> Symmetric: block (DES, Triple DES, AES, Blowfish, CASTS, IDEA, Serpent, Twofish) and stream (RC4, BMGL, SEAL, SNOW, SOBER). Asymmetric: RSA, ElGamal, Diffie-Hellman, Rabin, ECDSA, XTR.</p>
+<div class="tw"><table><thead><tr><th>Point</th><th>Symmetric</th><th>Asymmetric</th></tr></thead><tbody>
+<tr><td>Keys</td><td>One shared key</td><td>Public + private</td></tr><tr><td>Key setup</td><td>Exchanged beforehand securely</td><td>Receiver generates and broadcasts public key</td></tr><tr><td>Relation</td><td>Ke = Kd</td><td>Ke ≠ Kd</td></tr></tbody></table></div></div></details>
+
+<details class="wq"><summary><span class="mk">6 marks</span><span class="t">L4. Draw and explain the classification of modern cryptography algorithms.</span></summary><div class="ans">
+<h5>Model answer</h5>
+<pre>                    Modern
+                   /      \
+          Symmetric        Asymmetric
+          /       \        RSA, ElGamal,
+      Block       Stream   Diffie-Hellman,
+ DES, Triple DES  RC4      Rabin, ECDSA, XTR
+ AES, Blowfish    BMGL     Ke ≠ Kd
+ CASTS, IDEA      SEAL     P = D(E(P,Ke),Kd)
+ Serpent, Twofish SNOW
+ Ke = Kd = K      SOBER
+ P = D(E(P,Ke),K)</pre>
+<p>Modern cryptography is divided into <b>symmetric</b> (one shared key; further divided into block and stream algorithms) and <b>asymmetric</b> (a public/private key pair). AES is the highlighted modern block cipher.</p></div></details>
+
+<details class="wq"><summary><span class="mk">8 marks</span><span class="t">L5. Alice wants to send a confidential message to Bob. Explain the steps using (a) symmetric and (b) asymmetric cryptography.</span></summary><div class="ans">
+<h5>Model answer</h5>
+<p><b>(a) Symmetric</b></p>
+<ol><li>Alice and Bob agree on a common secret key K, exchanged beforehand through another secure method.</li><li>Alice encrypts the plaintext with K to get the ciphertext.</li><li>The ciphertext is sent to Bob.</li><li>Bob decrypts with the same K and recovers the plaintext. (Ke = Kd = K)</li></ol>
+<p><b>(b) Asymmetric</b></p>
+<ol><li>Bob (the receiver) generates a public and private key pair.</li><li>Bob broadcasts his public key to the public.</li><li>Alice encrypts the plaintext with Bob's public key.</li><li>The ciphertext is sent to Bob.</li><li>Bob decrypts with his private key, known only to him. (Ke ≠ Kd)</li></ol>
+<p><b>Service achieved:</b> confidentiality, since only the holder of the key used for decryption can read the message.</p></div></details>
+</section>
+
+<section class="panel" id="p-revision" hidden>
+<h2 class="ph">Phase 5 · Rapid Revision</h2>
+<p class="lede" dir="rtl">صفحة واحدة تغطي كل حاجة. بعدها Night-before cheat sheet.</p>
+
+<h3 style="margin:8px 0 10px">One-page revision sheet</h3>
+<div class="sheet">
+<div class="tile"><h4>Definition</h4><p><b>Cryptography</b> = art of protecting information by transforming <b>plaintext</b> → <b>cipher/ciphertext</b>. Provides <b>Confidentiality, Integrity, Accuracy</b>.</p></div>
+<div class="tile"><h4>4 Services</h4><ul><li><b>Confidentiality</b> (Privacy): only authorized read</li><li><b>Data Integrity</b>: no delete / add / modify</li><li><b>Authentication</b>: proof of identity</li><li><b>Non-repudiation</b>: no denial, via <b>Digital Signature</b></li></ul></div>
+<div class="tile"><h4>6 Terms</h4><ul><li>Plain Text = before</li><li>Cipher Text = after</li><li><b>Cipher = algorithm</b></li><li>Encryption = plain → cipher</li><li>Decryption = cipher → plain</li><li>Key controls operation &amp; behavior</li></ul></div>
+<div class="tile"><h4>Model</h4><p>Sender → <b>Encryption</b> → Ciphertext → <b>Decryption</b> → Receiver</p><p class="mono" style="display:block">C = E(P, Ke) &nbsp; P = D(C, Kd)</p></div>
+<div class="tile"><h4>Substitution</h4><ul><li>Replace letters by letters / numbers / symbols</li><li><b>Caesar</b>: shift 3, A→D</li><li>COME HERE → <b>FRPH KHUH</b></li><li>Decrypt: 3 places back; X Y Z wrap to A B C</li></ul></div>
+<div class="tile"><h4>Transposition</h4><ul><li>Permutation of positions, no simple replacement</li><li>Come home tomorrow → <b>cmhmtmrooeoeoorw</b></li><li>Top <span class="mono">cmhmtmro</span> + bottom <span class="mono">oeoeoorw</span></li><li>Same letters, new order</li></ul></div>
+<div class="tile"><h4>Symmetric</h4><ul><li><b>Same key</b> for E and D</li><li>Both know the key</li><li>Exchanged <b>beforehand</b> securely</li><li class="mono">Ke = Kd = K</li><li class="mono">P = D(E(P,Ke),K)</li></ul></div>
+<div class="tile"><h4>Asymmetric</h4><ul><li><b>Two keys</b>: public + private</li><li>Receiver generates pair, <b>broadcasts public</b></li><li><b>Public encrypts, private decrypts</b></li><li class="mono">Ke ≠ Kd</li><li class="mono">P = D(E(P,Ke),Kd)</li></ul></div>
+<div class="tile"><h4>Symmetric algorithms</h4><p><b>Block (8):</b> DES, Triple DES, <b>AES</b>, Blowfish, CASTS, IDEA, Serpent, Twofish</p><p><b>Stream (5):</b> RC4, BMGL, SEAL, SNOW, SOBER</p></div>
+<div class="tile"><h4>Asymmetric algorithms (6)</h4><p>RSA, ElGamal, Diffie-Hellman, Rabin, ECDSA, XTR</p></div>
+<div class="tile"><h4>Top traps</h4><ul><li>Caesar = Substitution</li><li>Receiver generates keys</li><li>Only public key is broadcast</li><li>RC4 = Stream</li><li>Integrity ≠ Confidentiality</li></ul></div>
+</div>
+
+<h3 style="margin:28px 0 10px">Night-before cheat sheet</h3>
+<div class="box key" dir="rtl"><span class="lbl">الخطة (15 دقيقة)</span>اقرا الجدول ده بصوت عالي مرة، وبعدين غطّي الشاشة واكتب الـ master code من الذاكرة: <b class="mono">4 – 6 – 2 – 2 – (8 / 5 / 6)</b>، وبعدين نام.</div>
+<div class="tw"><table><thead><tr><th>Must remember</th><th>One line</th></tr></thead><tbody>
+<tr><td>Master code</td><td>4 services · 6 terms · 2 techniques · 2 types · 8 block / 5 stream / 6 asymmetric</td></tr>
+<tr><td>Services mnemonic</td><td>Cairo Is Always Noisy = Confidentiality, Integrity, Authentication, Non-repudiation</td></tr>
+<tr><td>Integrity</td><td>DAM = Delete, Add, Modify</td></tr>
+<tr><td>Caesar</td><td>+3 to encrypt, −3 to decrypt, X Y Z wrap</td></tr>
+<tr><td>Two examples to write</td><td>COME HERE → FRPH KHUH · Come home tomorrow → cmhmtmrooeoeoorw</td></tr>
+<tr><td>Symmetric</td><td>Same key · both know · exchanged beforehand · Ke = Kd = K</td></tr>
+<tr><td>Asymmetric</td><td>Two keys · receiver generates · public broadcast · public encrypts / private decrypts · Ke ≠ Kd</td></tr>
+<tr><td>Red in the tree</td><td>AES</td></tr>
+</tbody></table></div>
+<h4 style="color:var(--accent)">Last-minute checklist (محفوظة على جهازك)</h4>
+<div id="ckList"></div>
+<h4 style="color:var(--accent)">Exam strategy</h4>
+<div class="grid">
+<div class="tile"><h4>MCQ</h4><ul><li>اقرا كل الاختيارات قبل ما تختار.</li><li>الكلمات المطلقة (always / only) غالبًا فخ، إلا لو من الـ slide.</li><li>في Caesar: احسب الحرف الأول بس بسرعة وتخلص الاختيارات.</li></ul></div>
+<div class="tile"><h4>Written</h4><ul><li>ابدأ بـ <b>Definition</b>، بعدين <b>List</b>، بعدين <b>Example</b>.</li><li>ارسم الـ diagram لو السؤال فيه "explain" أو "draw".</li><li>اكتب الـ formulas: Ke = Kd و Ke ≠ Kd.</li></ul></div>
+</div>
+</section>
+</main>
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var root=document.documentElement;
+
+/* ---------- theme ---------- */
+function eff(){var a=root.getAttribute('data-theme');if(a)return a;return (window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}
+function themeLabel(){$('#themeBtn').textContent=eff()==='dark'?'Light':'Dark'}
+try{var st=localStorage.getItem('crypto-theme');if(st)root.setAttribute('data-theme',st)}catch(e){}
+themeLabel();
+$('#themeBtn').addEventListener('click',function(){var n=eff()==='dark'?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('crypto-theme',n)}catch(e){}themeLabel()});
+
+/* ---------- tabs ---------- */
+var TABS=['explain','summary','memory','mcq','written','revision'];
+function show(name){
+  if(TABS.indexOf(name)<0)name='explain';
+  TABS.forEach(function(t){var p=$('#p-'+t),b=$('#t-'+t);p.hidden=(t!==name);b.setAttribute('aria-selected',t===name?'true':'false');b.tabIndex=t===name?0:-1});
+  window.scrollTo(0,0);expLabel();
+  try{localStorage.setItem('crypto-tab',name)}catch(e){}
+}
+function current(){var h=(location.hash||'').replace('#','');if(TABS.indexOf(h)>=0)return h;var s=null;try{s=localStorage.getItem('crypto-tab')}catch(e){}return TABS.indexOf(s)>=0?s:'explain'}
+$$('.tab').forEach(function(b){b.addEventListener('click',function(){var n=b.getAttribute('data-tab');if(location.hash==='#'+n)show(n);else location.hash=n})});
+window.addEventListener('hashchange',function(){show(current())});
+
+/* expand / collapse */
+function activePanel(){return $$('.panel').filter(function(p){return !p.hidden})[0]}
+function dets(){return $$('details',activePanel())}
+function expLabel(){var d=dets();var allOpen=d.length&&d.every(function(x){return x.open});$('#expandAll').textContent=allOpen?'Collapse all':'Expand all'}
+$('#expandAll').addEventListener('click',function(){var d=dets();var allOpen=d.every(function(x){return x.open});d.forEach(function(x){x.open=!allOpen});expLabel()});
+document.addEventListener('toggle',function(e){if(e.target.tagName==='DETAILS')expLabel()},true);
+
+/* ---------- ciphers ---------- */
+var A='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+function caesar(t,k,dec){k=((dec?-k:k)%26+26)%26;return t.replace(/[A-Za-z]/g,function(c){var up=c<='Z',b=up?65:97;return String.fromCharCode((c.charCodeAt(0)-b+k)%26+b)})}
+function strip(k,hi){var h='<div class="r p">',i;for(i=0;i<26;i++)h+='<span class="c'+(hi&&hi[A[i]]?' on':'')+'">'+A[i]+'</span>';h+='</div><div class="r">';for(i=0;i<26;i++)h+='<span class="c'+(hi&&hi[A[i]]?' on':'')+'">'+A[(i+k)%26]+'</span>';return h+'</div>'}
+$('#alphaStatic').innerHTML=strip(3);
+var cz={dec:false};
+function czRun(){
+  var k=+$('#czShift').value,t=$('#czIn').value;$('#czVal').textContent=k;
+  var hi={};t.toUpperCase().replace(/[A-Z]/g,function(c){hi[c]=1;return c});
+  if(cz.dec){var m={};Object.keys(hi).forEach(function(c){m[A[(A.indexOf(c)-k+26)%26]]=1});hi=m}
+  $('#alphaLive').innerHTML=strip(k,hi);
+  $('#czOut').textContent=caesar(t,k,cz.dec)||' ';
+}
+function seg(a,b,flag,fn){$(a).addEventListener('click',function(){fn(false);$(a).setAttribute('aria-pressed','true');$(b).setAttribute('aria-pressed','false')});$(b).addEventListener('click',function(){fn(true);$(b).setAttribute('aria-pressed','true');$(a).setAttribute('aria-pressed','false')})}
+seg('#czEnc','#czDec',0,function(d){cz.dec=d;czRun()});
+$('#czIn').addEventListener('input',czRun);$('#czShift').addEventListener('input',czRun);czRun();
+
+function railEnc(s){var a='',b='';for(var i=0;i<s.length;i++){if(i%2===0)a+=s[i];else b+=s[i]}return a+b}
+function railDec(s){var n=s.length,h=Math.ceil(n/2),a=s.slice(0,h),b=s.slice(h),o='';for(var i=0;i<n;i++)o+=(i%2===0?a[i>>1]:b[i>>1]);return o}
+function railGrid(p,el){
+  var n=p.length;if(!n||n>40){el.innerHTML=n>40?'<small>(grid shown for up to 40 letters)</small>':'';return}
+  var h='<div class="g" style="grid-template-columns:repeat('+n+',26px)">',i;
+  for(i=0;i<n;i++)h+=(i%2===0)?'<span class="c t">'+p[i]+'</span>':'<span class="c e"></span>';
+  for(i=0;i<n;i++)h+=(i%2===1)?'<span class="c b">'+p[i]+'</span>':'<span class="c e"></span>';
+  el.innerHTML=h+'</div>';
+}
+railGrid('comehometomorrow',$('#railStatic'));
+var rl={dec:false};
+function rlRun(){
+  var s=$('#rlIn').value.replace(/\s+/g,'');var out=rl.dec?railDec(s):railEnc(s);
+  railGrid(rl.dec?out:s,$('#rlGrid'));$('#rlOut').textContent=out||' ';
+}
+seg('#rlEnc','#rlDec',0,function(d){rl.dec=d;rlRun()});
+$('#rlIn').addEventListener('input',rlRun);rlRun();
+
+/* ---------- MCQ ---------- */
+var MCQ=[
+{l:'easy',q:'Cryptography is best described as…',c:'the art of protecting information by transforming plaintext into ciphertext',w:['a way of compressing files to save storage','a method for speeding up network transmission','a technique for permanently deleting data'],e:'التعريف بتاع الـ slide: <b>art of protecting information</b> + <b>transforming</b> plaintext لـ ciphertext. الباقي مالوش علاقة بالحماية.'},
+{l:'easy',q:'The original message before encryption is called…',c:'Plaintext',w:['Ciphertext','Key','Decryption'],e:'<b>Plain Text = Message before encryption</b> (Slide 5).'},
+{l:'easy',q:'The message after encryption is called…',c:'Ciphertext',w:['Plaintext','Key','Decryption'],e:'<b>Cipher Text = Message after encryption</b>. الـ Key سر، والـ Decryption عملية.'},
+{l:'easy',q:'The process of converting ciphertext back to the original plaintext is…',c:'Decryption',w:['Encryption','Substitution','Transposition'],e:'<b>Decryption</b> بترجّع الأصل. Encryption العكس. Substitution و Transposition هما <b>تقنيات</b> التشفير.'},
+{l:'easy',q:'In cryptography, a key is…',c:'a sequence that controls the operation and behavior of the cryptographic algorithm',w:['the message before encryption','the encoded message after encryption','the process of converting plaintext to ciphertext'],e:'تعريف الـ slide للـ <b>Key</b>: sequence that controls the operation and behavior of the algorithm.'},
+{l:'easy',q:'Which service keeps the information content from everyone except the authorized persons?',c:'Confidentiality (Privacy)',w:['Data Integrity','Authentication','Non-repudiation'],e:'<b>Confidentiality</b> = مين يقدر <b>يقرا</b>. Integrity عن التعديل.'},
+{l:'easy',q:'Which service protects data from being deleted, added to or modified by unauthorized persons?',c:'Data Integrity',w:['Confidentiality','Authentication','Non-repudiation'],e:'<b>Integrity</b> = delete / add / modify (DAM).'},
+{l:'easy',q:'Non-repudiation is provided through…',c:'a digital signature',w:['a Caesar cipher','a transposition table','a shared secret key only'],e:'الـ slide بتقول: prevents a person from denying doing something <b>through their Digital Signature</b>.'},
+{l:'easy',q:'In the Caesar cipher presented in the slides, each letter is replaced by the letter…',c:'three places down the line',w:['one place down the line','chosen randomly each time','at the same position in the reversed alphabet'],e:'Caesar = <b>shift 3</b>: A→D، B→E، …'},
+{l:'easy',q:'With the Caesar cipher (shift 3), the letter A is encrypted as…',c:'D',w:['B','C','X'],e:'A + 3 = <b>D</b>. (X هي نتيجة الرجوع لورا، مش التشفير.)'},
+{l:'easy',q:'Symmetric key cryptography uses…',c:'the same key for encryption and decryption',w:['two different keys','no key at all','only a public key'],e:'<b>Sym</b>metric = <b>Same</b> key: Ke = Kd = K.'},
+{l:'easy',q:'In asymmetric cryptography, the message is encrypted with…',c:"the receiver's public key",w:["the receiver's private key",'a key exchanged beforehand',"the sender's password"],e:'Slide 13: <b>Encryption is done by the public key</b>، والـ private key للفك.'},
+
+{l:'medium',q:'Decrypt the Caesar ciphertext (shift 3): FRPH KHUH',c:'COME HERE',w:['IUSK NKXK','DPNF IFSF','BNLD GDQD'],e:'ارجع 3 لورا: F→C، R→O، P→M، H→E | K→H، H→E، U→R، H→E. "IUSK NKXK" ناتج الـ +3 (اتجاه غلط)، و"DPNF IFSF" ناتج −2، و"BNLD GDQD" ناتج −4.'},
+{l:'medium',q:'Encrypt HELLO with the Caesar cipher (shift 3).',c:'KHOOR',w:['EBIIL','JGNNQ','LIPPS'],e:'H→K، E→H، L→O، L→O، O→R. "EBIIL" ناتج −3، "JGNNQ" ناتج +2، "LIPPS" ناتج +4.'},
+{l:'medium',q:'Transposition differs from substitution because it…',c:'rearranges (permutes) the positions of the plaintext letters instead of simply replacing them',w:['replaces every letter by a number','uses two different keys','always produces a shorter ciphertext'],e:'Slide 9: <b>do not simply replace… they perform some permutation</b> over the plaintext alphabets.'},
+{l:'medium',q:'Which statement about a transposition ciphertext is TRUE?',c:'It contains the same letters as the plaintext in a different order',w:['It contains completely different letters','It is always longer than the plaintext','It can never be decrypted'],e:'Transposition = نفس الحروف، ترتيب مختلف. الطول والعدد بيفضلوا زي ما هما.'},
+{l:'medium',q:'In the slide\'s zigzag example, "Come home tomorrow" becomes…',c:'cmhmtmrooeoeoorw',w:['oeoeoorwcmhmtmro','comehometomorrow','worromotemohemoc'],e:'الصف الفوقاني <b>cmhmtmro</b> + التحتاني <b>oeoeoorw</b>. الخيار التاني عكس الصفين، والتالت من غير تشفير، والرابع الرسالة معكوسة.'},
+{l:'medium',q:'Which of these is a symmetric BLOCK cipher?',c:'AES',w:['RC4','RSA','ECDSA'],e:'<b>AES</b> Block (وهو الأحمر في الـ slide). RC4 Stream، و RSA/ECDSA Asymmetric.'},
+{l:'medium',q:'Which of these is a symmetric STREAM cipher?',c:'SNOW',w:['IDEA','Twofish','ElGamal'],e:'Stream: RC4, BMGL, SEAL, <b>SNOW</b>, SOBER. IDEA/Twofish Block، و ElGamal Asymmetric.'},
+{l:'medium',q:'Which of these is an asymmetric algorithm?',c:'Diffie-Hellman',w:['Serpent','Blowfish','SOBER'],e:'Asymmetric: RSA, ElGamal, <b>Diffie-Hellman</b>, Rabin, ECDSA, XTR. الباقي Symmetric.'},
+{l:'medium',q:'Which relation describes symmetric key cryptography?',c:'Ke = Kd = K',w:['Ke ≠ Kd','Ke = 0','Kd is public and Ke is secret'],e:'Symmetric: <b>Ke = Kd = K</b> و P = D(E(P,Ke),K).'},
+{l:'medium',q:'Which formula describes asymmetric cryptography?',c:'P = D(E(P, Ke), Kd) with Ke ≠ Kd',w:['P = D(E(P, Ke), K) with Ke = Kd = K','P = E(D(P, Kd), Ke) with Ke = Kd','C = P'],e:'Asymmetric: مفتاحين مختلفين <b>Ke ≠ Kd</b> والـ D بتاخد Kd.'},
+{l:'medium',q:'In asymmetric cryptography, who generates the public/private key pair?',c:'The receiver',w:['The sender','A third party only','Both generate the same key'],e:'Slide 13: <b>Receiver generates a public and private key pair</b>.'},
+{l:'medium',q:'What does the receiver broadcast in asymmetric cryptography?',c:'The public key',w:['The private key','The plaintext','Both keys'],e:'بيعلن <b>public</b> بس. الـ private مش بيطلع من عنده.'},
+{l:'medium',q:'What must happen before symmetric communication can start?',c:'The common key must be exchanged beforehand by another secure method',w:['The receiver must broadcast a public key','The sender must generate a key pair','The ciphertext must be sent twice'],e:'Slide 11: <b>exchanged beforehand by some other secure method</b>.'},
+{l:'medium',q:'In the Modern cryptography tree (Slide 15), which algorithm is highlighted in red?',c:'AES',w:['DES','RSA','RC4'],e:'<b>AES</b> مكتوب بالأحمر في الـ slide تحت Symmetric ← Block.'},
+{l:'medium',q:'According to Slide 2, cryptography provides…',c:'Confidentiality, Integrity, Accuracy',w:['Confidentiality, Availability, Authentication','Speed, Integrity, Compression','Authentication, Non-repudiation, Availability'],e:'الـ 3 كلمات بالنص في Slide 2. (الـ 4 services جاية في Slides 3–4.)'},
+
+{l:'tricky',q:"Alice encrypts a message with Bob's public key. Who can decrypt it?",c:'Only Bob, using his private key',w:["Anyone who knows Bob's public key",'Alice, using her private key',"Alice, using Bob's public key again"],e:'الـ public key للتشفير بس. الفك بالـ <b>private</b> وهو مع Bob لوحده. حتى Alice مش هتقدر تفكها.'},
+{l:'tricky',q:'Which one is NOT one of the four cryptography services listed in the slides?',c:'Availability',w:['Confidentiality','Data Integrity','Non-repudiation'],e:'الـ 4: Confidentiality, Data Integrity, Authentication, Non-repudiation. <b>Availability</b> مش موجودة هنا.'},
+{l:'hard',q:'To decrypt a Caesar ciphertext (shift 3) you…',c:'replace each cipher letter by the letter three places before it',w:['replace each cipher letter by the letter three places after it','swap the two halves of the text',"use the receiver's private key"],e:'الفك = <b>−3</b> (F→C). لو زوّدت 3 تاني هتبعد أكتر.'},
+{l:'tricky',q:'The Caesar cipher is a special case of…',c:'the substitution technique',w:['the transposition technique','asymmetric key cryptography','Triple DES'],e:'الـ slide: "Caesar Cipher is a special case of <b>substitution</b> technique".'},
+{l:'tricky',q:'Encrypting XYZ with the Caesar cipher (shift 3) gives…',c:'ABC',w:['XYZ','UVW','CBA'],e:'<b>Wrap-around</b>: X→A، Y→B، Z→C. "UVW" ناتج −3.'},
+{l:'hard',q:'Encrypt HELLOWORLD with the 2-row zigzag transposition used in the slides.',c:'HLOOLELWRD',w:['ELWRDHLOOL','HELLOWORLD','DLROWOLLEH'],e:'الحروف رقم 1،3،5… = H L O O L (فوق)، و2،4،6… = E L W R D (تحت). فوق + تحت = <b>HLOOLELWRD</b>.'},
+{l:'hard',x:1,q:'Ten people want to communicate securely in pairs using symmetric cryptography. How many different secret keys are needed?',c:'45',w:['10','20','90'],e:'<span class="x">extra</span> n(n−1)/2 = 10×9/2 = <b>45</b>. وده سبب إن توزيع المفاتيح في Symmetric مشكلة. (Asymmetric محتاجة 2n = 20.)'},
+{l:'tricky',q:'Which statement is correct?',c:'Cipher is the encryption algorithm; encryption is the process of converting plaintext to ciphertext',w:['Cipher is the process of converting plaintext to ciphertext; encryption is the algorithm','Key is the message after encryption','Decryption converts plaintext into ciphertext'],e:'<b>Cipher = algorithm</b>، <b>Encryption = process</b>. اتلخبطت كتير في الامتحانات.'},
+{l:'tricky',q:'A sender signs a contract and later claims "I never sent it". Which service is designed to prevent this?',c:'Non-repudiation',w:['Confidentiality','Data Integrity','Substitution'],e:'<b>Non-repudiation</b> = prevents a person from <b>denying</b> doing something، عن طريق Digital Signature. Authentication بتثبت الهوية لحظة التعامل، أما Non-repudiation فبتمنع الإنكار بعدين.'},
+{l:'hard',q:'In the asymmetric diagram (Slide 14), the arrow labelled "To the public" leaves…',c:"Bob's public key",w:["Bob's private key","Alice's plaintext",'the ciphertext'],e:'الـ public key هو اللي بيتوزّع للكل. الـ private بيروح لـ Decryption عند Bob بس.'},
+{l:'hard',q:'Why does symmetric cryptography have a key-distribution requirement?',c:'Because both parties must know the same common key, so it has to be exchanged beforehand by another secure method',w:['Because it uses two keys that must be matched','Because the key is published to the public','Because the ciphertext is longer than the plaintext'],e:'مفتاح واحد مشترك ← لازم يوصل للطرفين <b>قبل</b> الاتصال بطريقة آمنة.'},
+{l:'hard',q:'The formula P = D(E(P, Ke), K) tells us that…',c:'decrypting the encrypted message with the same key K returns the original plaintext',w:['encryption and decryption use two different keys','the plaintext equals the key','the ciphertext is identical to the plaintext'],e:'دي صيغة <b>Symmetric</b>: شفّر بـ Ke، فك بـ K، ويرجع P (لأن Ke = Kd = K).'},
+{l:'tricky',q:'Which statement about the taxonomy in Slide 15 is TRUE?',c:'Triple DES is a block cipher under symmetric cryptography',w:['RC4 is a block cipher','Twofish is an asymmetric algorithm','Rabin is a symmetric stream cipher'],e:'Triple DES تحت Symmetric ← Block. RC4 Stream، Twofish Block (Symmetric)، و Rabin Asymmetric.'}
+];
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function mk(){return MCQ.map(function(m,i){return {i:i,m:m,opts:shuf([m.c].concat(m.w)),chosen:null,exOpen:true,rev:false,still:false}})}
+var items=mk(),filter='all',revealAll=false;
+function byIndex(i){for(var k=0;k<items.length;k++)if(items[k].i===i)return items[k]}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function card(it){
+  var m=it.m,done=it.chosen!==null,known=done||it.rev||revealAll;
+  var d=document.createElement('div');d.className='q'+(done?' done':'')+(it.still?' still':'');d.dataset.i=it.i;
+  var h='<div class="qh"><span class="qn">Q'+(it.i+1)+'</span><span class="lv '+m.l+'">'+m.l+'</span>'+(m.x?'<span class="x">beyond slides</span>':'')+'</div><p class="qt" dir="auto">'+esc(m.q)+'</p>';
+  it.opts.forEach(function(o,k){
+    var cls='opt';if(known&&o===m.c)cls+=' ok';else if(done&&o===it.chosen)cls+=' no';
+    h+='<button type="button" class="'+cls+'" data-k="'+k+'"'+((done||it.rev)?' disabled':'')+'><span class="l">'+'ABCD'[k]+'</span><span dir="auto">'+esc(o)+'</span></button>';
+  });
+  var tone=done?(it.chosen===m.c?'key':'trap'):'ana',lab=done?(it.chosen===m.c?'Correct · صح':'Wrong · غلط'):'Answer';
+  h+='<div class="ex'+(known&&it.exOpen?' show':'')+'"><div class="box '+tone+'"><span class="lbl">'+lab+'</span><p>'+m.e+'</p></div></div><div class="ln">';
+  if(!known)h+='<button type="button" class="sm-btn" data-act="rev">Show answer</button>';
+  else h+='<button type="button" class="sm-btn" data-act="ex">'+(it.exOpen?'Hide':'Show')+' explanation</button>';
+  d.innerHTML=h+'</div>';return d;
+}
+function render(){
+  var list=$('#mList');list.innerHTML='';
+  items.filter(function(it){return filter==='all'||it.m.l===filter}).forEach(function(it){it.still=false;list.appendChild(card(it))});
+}
+function score(){
+  var a=items.filter(function(i){return i.chosen!==null}),ok=a.filter(function(i){return i.chosen===i.m.c});
+  $('#sAns').textContent='Answered '+a.length+' / '+MCQ.length;$('#sOk').textContent='Correct '+ok.length;
+  $('#sAcc').textContent='Accuracy '+(a.length?Math.round(ok.length/a.length*100)+'%':'–');
+  $('#sBar').style.width=(a.length/MCQ.length*100)+'%';
+  var dn=$('#mDone');
+  if(a.length===MCQ.length){var p=Math.round(ok.length/MCQ.length*100);dn.hidden=false;
+    $('#mDoneTxt').textContent='النتيجة '+ok.length+' / '+MCQ.length+' ('+p+'%). '+(p>=90?'ممتاز. ركّز بس على الأسئلة Tricky اللي غلطت فيها.':p>=70?'كويس. راجع الأسئلة الغلط من Memory ← Traps وجرّب تاني بعد يوم.':'محتاج مراجعة. ارجع للـ Explanation و Memory وبعدين جرّب Reset.')}
+  else dn.hidden=true;
+}
+$('#mList').addEventListener('click',function(e){
+  var c=e.target.closest('.q');if(!c)return;var it=byIndex(+c.dataset.i);if(!it)return;
+  var o=e.target.closest('.opt'),b=e.target.closest('[data-act]');
+  if(o&&it.chosen===null&&!it.rev){it.chosen=it.opts[+o.dataset.k];it.exOpen=true;it.still=true;c.replaceWith(card(it));score()}
+  else if(b){if(b.dataset.act==='rev'){it.rev=true;it.exOpen=true}else{it.exOpen=!it.exOpen}it.still=true;c.replaceWith(card(it))}
+});
+$$('.ctrls [data-lv]').forEach(function(b){b.addEventListener('click',function(){filter=b.dataset.lv;$$('.ctrls [data-lv]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});render()})});
+$('#mShuf').addEventListener('click',function(){items=shuf(items);items.forEach(function(it){if(it.chosen===null&&!it.rev)it.opts=shuf(it.opts)});render()});
+$('#mReveal').addEventListener('click',function(){revealAll=!revealAll;this.setAttribute('aria-pressed',revealAll?'true':'false');this.textContent=revealAll?'Hide all answers':'Show all answers';render()});
+$('#mReset').addEventListener('click',function(){items=mk();revealAll=false;var r=$('#mReveal');r.setAttribute('aria-pressed','false');r.textContent='Show all answers';score();render()});
+$('#sAns').textContent='Answered 0 / '+MCQ.length;
+render();score();
+
+/* ---------- flashcards ---------- */
+var FC=[
+['Define cryptography.','Art of protecting information by transforming plaintext into an encoded message (cipher / ciphertext).'],
+['What does cryptography provide? (Slide 2)','Confidentiality, Integrity, Accuracy.'],
+['List the 4 services.','Confidentiality (Privacy) · Data Integrity · Authentication (Proof of identity) · Non-repudiation.'],
+['Confidentiality means…','Information content is saved from everyone except the authorized persons. (Who can READ)'],
+['Data Integrity prevents which 3 operations?','Delete, Add, Modify by unauthorized persons. (DAM)'],
+['Authentication means…','Proof of identity of the (authorized) party handling the data.'],
+['Non-repudiation: what and how?','Prevents a person from denying doing something, through their Digital Signature.'],
+['Plain Text vs Cipher Text','Plain = message before encryption. Cipher text = message after encryption.'],
+['Cipher vs Ciphertext?','Cipher = the encryption ALGORITHM. Ciphertext = the encrypted MESSAGE.'],
+['Encryption / Decryption','Encryption: plaintext → ciphertext. Decryption: ciphertext → original plaintext. (Both are processes)'],
+['What is a Key?','A sequence that controls the operation and behavior of the cryptographic algorithm.'],
+['Basic model order','Sender → Encryption → Ciphertext → Decryption → Receiver'],
+['Substitution technique','Characters of plaintext are replaced by other characters, numbers or symbols. Example: Caesar.'],
+['Caesar cipher','Special case of substitution: each alphabet replaced by the one 3 places down the line (A→D).'],
+['Decrypt FRPH KHUH','Move each letter 3 back → COME HERE'],
+['Transposition technique','Does not simply replace letters; performs a permutation over the plaintext alphabets.'],
+['"Come home tomorrow" in the slide\'s zigzag','cmhmtmrooeoeoorw  (top cmhmtmro + bottom oeoeoorw)'],
+['Symmetric: 3 points','Same key for E and D · both sender and receiver know it · exchanged beforehand by another secure method.'],
+['Asymmetric: 4 points','Two different keys · receiver generates public/private pair · receiver broadcasts public key · public encrypts, private decrypts.'],
+['Formulas','Symmetric: Ke = Kd = K, P = D(E(P,Ke),K).  Asymmetric: Ke ≠ Kd, P = D(E(P,Ke),Kd).'],
+['Symmetric BLOCK ciphers (8)','DES, Triple DES, AES, Blowfish, CASTS, IDEA, Serpent, Twofish'],
+['Symmetric STREAM ciphers (5)','RC4, BMGL, SEAL, SNOW, SOBER'],
+['Asymmetric algorithms (6)','RSA, ElGamal, Diffie-Hellman, Rabin, ECDSA, XTR'],
+['Which algorithm is red in the taxonomy slide?','AES (Symmetric → Block)'],
+['Who generates the key pair in asymmetric?','The receiver. Only the public key is broadcast.'],
+['Why is symmetric key exchange a problem?','Both must know the same key, so it must be exchanged beforehand by another secure method.']
+];
+var fi=0,hard={},onlyHard=false,fcOrder=FC.map(function(_,i){return i});
+function fcList(){return onlyHard?fcOrder.filter(function(i){return hard[i]}):fcOrder}
+function fcRender(){
+  var L=fcList();var el=$('#fc');el.classList.remove('flip');
+  if(!L.length){$('#fcQ').textContent='No Hard cards yet. Mark some as Hard first.';$('#fcA').textContent='';$('#fcCount').textContent='0 / 0';return}
+  if(fi>=L.length)fi=0;var k=L[fi];
+  $('#fcQ').textContent=FC[k][0];$('#fcA').textContent=FC[k][1];
+  $('#fcCount').textContent=(fi+1)+' / '+L.length+'  ·  Hard: '+Object.keys(hard).filter(function(x){return hard[x]}).length;
+  var hb=$('#fcHard');hb.setAttribute('aria-pressed',hard[k]?'true':'false');hb.textContent=hard[k]?'Marked Hard':'Mark Hard';
+}
+function flip(){$('#fc').classList.toggle('flip')}
+$('#fc').addEventListener('click',flip);
+$('#fc').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}});
+$('#fcNext').addEventListener('click',function(){fi=(fi+1)%Math.max(1,fcList().length);fcRender()});
+$('#fcPrev').addEventListener('click',function(){var n=Math.max(1,fcList().length);fi=(fi-1+n)%n;fcRender()});
+$('#fcShuf').addEventListener('click',function(){fcOrder=shuf(fcOrder);fi=0;fcRender()});
+$('#fcHard').addEventListener('click',function(){var L=fcList();if(!L.length)return;var k=L[fi];hard[k]=!hard[k];fcRender();$('#fc').classList.remove('flip')});
+$('#fcFilter').addEventListener('click',function(){onlyHard=!onlyHard;this.setAttribute('aria-pressed',onlyHard?'true':'false');this.textContent=onlyHard?'Show all cards':'Show only Hard';fi=0;fcRender()});
+fcRender();
+
+/* ---------- checklist ---------- */
+var CK=['I can write the definition of cryptography word for word','I can list the 4 services and explain each in one line','I can define the 6 terms (Cipher = algorithm!)','I can encrypt and decrypt with Caesar, including X Y Z wrap-around','I can do the zigzag transposition and explain what changes','I can compare symmetric vs asymmetric and write Ke = Kd and Ke ≠ Kd','I can classify the 19 algorithms: 8 block, 5 stream, 6 asymmetric'];
+var ckState={};try{ckState=JSON.parse(localStorage.getItem('crypto-ck')||'{}')}catch(e){}
+var cl=$('#ckList');cl.innerHTML=CK.map(function(t,i){return '<label class="ck"><input type="checkbox" data-i="'+i+'"'+(ckState[i]?' checked':'')+'><span>'+t+'</span></label>'}).join('');
+cl.addEventListener('change',function(e){var i=e.target.dataset.i;ckState[i]=e.target.checked;try{localStorage.setItem('crypto-ck',JSON.stringify(ckState))}catch(x){}});
+
+/* ---------- go ---------- */
+show(current());
+})();
+</script>
+
+</body></html>
