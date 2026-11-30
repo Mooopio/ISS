@@ -1,0 +1,610 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>RSA Exam System</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>AES Exam System</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: sticky slim header + pill tabs; one reading column (max 940px); cards by role only (callouts, MCQ, tools). */
+:root{
+  --bg:#f3f5f7; --surface:#ffffff; --surface2:#eaeef2; --ink:#161b22; --muted:#56606d; --line:#d9dfe6;
+  --accent:#0a6c74; --accent-soft:#d6eef0; --accent-ink:#ffffff;
+  --hl:#ffe58a; --good:#13733a; --good-soft:#dcf2e3; --bad:#b3261e; --bad-soft:#fbe1df;
+  --warn:#8f5400; --warn-soft:#fcebc9; --info:#2748b5; --info-soft:#e1e8fb;
+  --shadow:0 1px 2px rgba(15,25,40,.06),0 8px 24px rgba(15,25,40,.05);
+  --f-body:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-head:'Space Grotesk','Cairo',system-ui,sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d1117; --surface:#151b23; --surface2:#1e2630; --ink:#e6eaef; --muted:#9aa6b5; --line:#2a333f;
+    --accent:#4fd8e0; --accent-soft:#11373b; --accent-ink:#04282b;
+    --hl:#6b5a12; --good:#5fe08c; --good-soft:#12301f; --bad:#ff8f86; --bad-soft:#3b1815;
+    --warn:#f6bd55; --warn-soft:#3a2a0c; --info:#9bb6ff; --info-soft:#1a2644;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d1117; --surface:#151b23; --surface2:#1e2630; --ink:#e6eaef; --muted:#9aa6b5; --line:#2a333f;
+  --accent:#4fd8e0; --accent-soft:#11373b; --accent-ink:#04282b;
+  --hl:#6b5a12; --good:#5fe08c; --good-soft:#12301f; --bad:#ff8f86; --bad-soft:#3b1815;
+  --warn:#f6bd55; --warn-soft:#3a2a0c; --info:#9bb6ff; --info-soft:#1a2644;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.75 var(--f-body);overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+.wrap{max-width:940px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,.fc:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:10px}
+.brand h1{margin:0;font:700 1.15rem/1.2 var(--f-head);letter-spacing:-.01em}
+.brand p{margin:0;font-size:.78rem;color:var(--muted);line-height:1.3}
+.actions{display:flex;gap:8px;flex-shrink:0}
+.ibtn{border:1px solid var(--line);background:var(--surface2);border-radius:999px;padding:6px 14px;font-size:.82rem;font-weight:600}
+.ibtn:hover{border-color:var(--accent)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-block:8px 10px;scrollbar-width:thin}
+.tab{flex:0 0 auto;border:1px solid transparent;background:transparent;border-radius:999px;padding:6px 16px;font-weight:600;font-size:.9rem;color:var(--muted);white-space:nowrap;transition:background .2s,color .2s}
+.tab:hover{color:var(--ink);background:var(--surface2)}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+
+main{padding-block:22px 80px}
+.panel{animation:rise .35s ease both}
+@keyframes rise{from{opacity:.001;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.panel{animation:none}*{transition:none!important;scroll-behavior:auto!important}}
+
+h2.ph{font:700 1.6rem/1.25 var(--f-head);letter-spacing:-.015em;margin:4px 0 6px;text-wrap:balance}
+p.lede{color:var(--muted);margin:0 0 22px;max-width:65ch}
+h3{font:700 1.15rem/1.35 var(--f-head);margin:0}
+h4{font:700 .95rem/1.4 var(--f-head);margin:18px 0 6px;color:var(--accent)}
+p{margin:.55em 0}
+ul,ol{margin:.5em 0;padding-inline-start:1.4em}
+li{margin:.25em 0}
+mark{background:var(--hl);color:inherit;padding:0 .25em;border-radius:4px}
+b,strong{font-weight:700}
+code,.mono{font-family:var(--f-mono);font-size:.88em;background:var(--surface2);padding:.1em .45em;border-radius:6px;direction:ltr;unicode-bidi:isolate}
+.en{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.ltr{direction:ltr;text-align:left}
+.rtl{direction:rtl;text-align:right}
+
+/* collapsible sections */
+details.sec{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin:0 0 14px;box-shadow:var(--shadow)}
+details.sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 16px;user-select:none}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary .num{flex:0 0 auto;min-width:2.1rem;height:2.1rem;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font:700 .9rem var(--f-head)}
+details.sec>summary h3{flex:1;min-width:0;unicode-bidi:plaintext}
+details.sec>summary::after{content:"";flex:0 0 auto;width:9px;height:9px;border-inline-end:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(45deg);transition:transform .25s}
+details.sec[open]>summary::after{transform:rotate(-135deg)}
+details.sec[open]>summary{border-bottom:1px solid var(--line)}
+.body{padding:6px 18px 18px}
+.body>*:first-child{margin-top:12px}
+
+/* callouts */
+.box{border-radius:12px;padding:12px 16px;margin:14px 0;border:1px solid var(--line);background:var(--surface2)}
+.box .lbl{display:block;font:700 .72rem/1.2 var(--f-head);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.box p:first-of-type{margin-top:0}.box p:last-child{margin-bottom:0}
+.def{background:var(--info-soft);border-color:transparent}.def .lbl{color:var(--info)}
+.def{direction:ltr;text-align:left;font-size:.98rem}
+.ana{background:var(--accent-soft);border-color:transparent}.ana .lbl{color:var(--accent)}
+.mem{background:var(--warn-soft);border-color:transparent}.mem .lbl{color:var(--warn)}
+.trap{background:var(--bad-soft);border-color:transparent}.trap .lbl{color:var(--bad)}
+.key{background:var(--good-soft);border-color:transparent}.key .lbl{color:var(--good)}
+.x{display:inline-block;font:700 .66rem/1 var(--f-head);letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:999px;background:var(--surface2);color:var(--muted);border:1px solid var(--line);vertical-align:middle;margin-inline:4px}
+
+/* tables */
+.tw{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:.93rem;line-height:1.55}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;text-align:start}
+th{background:var(--surface2);font:700 .8rem var(--f-head);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:700}
+
+/* grids / chips */
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.tile h4{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:.88rem;font-weight:600;direction:ltr}
+.chip.a{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;direction:ltr;margin:12px 0}
+.flow .chip{padding:6px 14px}
+.flow i{font-style:normal;color:var(--muted)}
+
+/* svg */
+.fig{margin:14px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:10px;overflow-x:auto;direction:ltr}
+.fig svg{display:block;width:100%;min-width:560px;height:auto}
+.fig figcaption{font-size:.82rem;color:var(--muted);text-align:center;margin-top:4px;unicode-bidi:plaintext}
+.sb{fill:var(--surface2);stroke:var(--accent);stroke-width:1.6}
+.sb2{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.6}
+.st{fill:var(--ink);font:700 14px var(--f-head)}
+.sm{fill:var(--muted);font:600 13px var(--f-body)}
+.sl{stroke:var(--ink);stroke-width:1.8;fill:none}
+.sd{stroke:var(--warn);stroke-width:1.8;stroke-dasharray:6 4;fill:none}
+.ah{fill:var(--ink)}.ah2{fill:var(--warn)}
+
+/* taxonomy */
+.tax{direction:ltr;text-align:center;margin:14px 0}
+.tax .root{display:inline-block;background:var(--ink);color:var(--bg);font:700 1rem var(--f-head);padding:8px 26px;border-radius:10px}
+.tax .cols{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-top:14px}
+.tax .col{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.tax .n1{display:block;font:700 1rem var(--f-head);color:var(--accent-ink);background:var(--accent);border-radius:8px;padding:6px;margin-bottom:10px}
+.tax .n1.as{background:var(--warn);color:var(--bg)}
+.tax .subs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tax .sub{background:var(--surface2);border-radius:10px;padding:8px;min-width:0}
+.tax .sub b{display:block;font:700 .85rem var(--f-head);margin-bottom:4px}
+.tax ul{list-style:none;margin:0;padding:0;text-align:left}
+.tax li{margin:2px 0;font-family:var(--f-mono);font-size:.85rem;padding:2px 8px;border-radius:6px;background:var(--surface)}
+.tax li.red{background:#d92d20;color:#fff;font-weight:700}
+.tax .rule{margin-top:10px;border:1px dashed var(--muted);border-radius:8px;padding:6px 8px;font-family:var(--f-mono);font-size:.82rem;text-align:left}
+@media (max-width:640px){.tax .cols,.tax .subs{grid-template-columns:1fr}}
+
+/* alphabet strip + tools */
+.strip{overflow-x:auto;direction:ltr;margin:10px 0}
+.strip .r{display:grid;grid-template-columns:repeat(26,minmax(24px,1fr));gap:2px;min-width:680px;margin-bottom:2px}
+.strip .c{font:700 .8rem var(--f-mono);text-align:center;padding:5px 0;border-radius:4px;background:var(--surface2)}
+.strip .r.p .c{background:var(--accent);color:var(--accent-ink)}
+.strip .c.on{outline:2px solid var(--warn);background:var(--hl);color:var(--ink)}
+.tool{background:var(--surface);border:1px solid var(--accent);border-radius:14px;padding:14px 16px;margin:16px 0;direction:ltr;text-align:left}
+.tool h4{margin-top:0}
+.tool label{display:block;font-size:.82rem;font-weight:700;color:var(--muted);margin:10px 0 4px}
+.tool input[type=text],.tool textarea{width:100%;font:500 1rem var(--f-mono);padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.tool input[type=range]{width:100%;accent-color:var(--accent)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:6px 0}
+.seg button{border:0;background:transparent;padding:6px 16px;font-weight:600;font-size:.88rem}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.out{font:700 1.15rem var(--f-mono);background:var(--accent-soft);color:var(--ink);padding:10px 14px;border-radius:10px;min-height:2.6rem;overflow-wrap:anywhere;margin-top:6px}
+.rails{overflow-x:auto;margin-top:10px}
+.rails .g{display:grid;gap:3px;min-width:max-content}
+.rails .c{width:26px;height:30px;display:grid;place-items:center;font:700 .88rem var(--f-mono);border-radius:6px}
+.rails .t{background:var(--accent);color:var(--accent-ink)}.rails .b{background:var(--warn);color:var(--bg)}.rails .e{background:transparent}
+
+/* mcq */
+.score{z-index:5;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.score .row{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between;font-weight:700;font-size:.92rem}
+.pbar{height:7px;background:var(--surface2);border-radius:99px;margin-top:8px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;align-items:center;direction:ltr}
+.fb{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 14px;font-weight:600;font-size:.86rem}
+.fb[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;direction:ltr;text-align:left;animation:rise .3s ease both}
+.q.still{animation:none}
+.q .qh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.q .qn{font:700 .85rem var(--f-head);color:var(--muted)}
+.lv{font:700 .68rem/1 var(--f-head);text-transform:uppercase;letter-spacing:.07em;padding:4px 8px;border-radius:999px}
+.lv.easy{background:var(--good-soft);color:var(--good)}.lv.medium{background:var(--info-soft);color:var(--info)}
+.lv.hard{background:var(--warn-soft);color:var(--warn)}.lv.tricky{background:var(--bad-soft);color:var(--bad)}
+.q .qt{font-weight:600;margin:0 0 10px}
+.opt{display:flex;gap:10px;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px;margin:6px 0;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt .l{flex:0 0 auto;font:700 .85rem var(--f-mono);color:var(--muted);padding-top:2px}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--good);background:var(--good-soft)}
+.opt.no{border-color:var(--bad);background:var(--bad-soft)}
+.q .ex{margin-top:10px;direction:rtl;text-align:right;display:none}
+.q.done .ex.show{display:block;animation:rise .25s ease both}
+.q .ln{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sm-btn{border:1px solid var(--line);background:var(--surface2);border-radius:8px;padding:3px 12px;font-size:.82rem;font-weight:600}
+
+@media (min-width:700px){.score{position:sticky;top:calc(env(safe-area-inset-top,0px) + 124px)}}
+@media (max-width:520px){.brand p{display:none}.brand h1{font-size:1rem}.ibtn{padding:5px 11px;font-size:.78rem}.bar{padding-block:8px}.tabs{padding-block:4px 8px}h2.ph{font-size:1.35rem}.body{padding-inline:14px}}
+
+/* RSA lab + S-Box */
+.lab{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));margin:6px 0 10px}
+.lab input[type=number]{width:100%;font:500 1rem var(--f-mono);padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.steps{margin:10px 0 0;padding:0;list-style:none;direction:ltr;text-align:left}
+.steps li{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px dashed var(--line);margin:0;font-size:.95rem}
+.steps li:last-child{border-bottom:0}
+.steps .k{flex:0 0 92px;font:700 .74rem var(--f-head);letter-spacing:.02em;text-transform:none;color:var(--muted)}
+.steps .v{font-family:var(--f-mono);font-size:.9rem;min-width:0;overflow-wrap:anywhere}
+.steps .v b{background:var(--hl);padding:0 .25em;border-radius:4px}
+.steps .bad{color:var(--bad);font-weight:700}
+.sbx{overflow-x:auto;direction:ltr;margin:10px 0}
+.sbx table{min-width:600px;font:600 .82rem var(--f-mono);text-align:center;border-collapse:separate;border-spacing:2px}
+.sbx th{padding:5px 0;background:var(--surface2);color:var(--muted);font:700 .78rem var(--f-mono);text-transform:none;letter-spacing:0;border-radius:4px;border:0}
+.sbx td{padding:5px 0;background:var(--surface2);border:0;border-radius:4px;font-weight:600;cursor:pointer}
+.sbx td:first-child{font-weight:600}
+.sbx td.rw{background:var(--accent-soft)}
+.sbx td.sel{background:var(--accent);color:var(--accent-ink);outline:2px solid var(--warn)}
+.sbx th.on{background:var(--accent);color:var(--accent-ink)}
+/* written + flashcards + misc */
+details.wq{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;direction:ltr;text-align:left}
+details.wq>summary{cursor:pointer;list-style:none;padding:12px 14px;font-weight:600;display:flex;gap:10px;align-items:flex-start}
+details.wq>summary::-webkit-details-marker{display:none}
+details.wq>summary .mk{flex:0 0 auto;font:700 .72rem var(--f-head);background:var(--accent-soft);color:var(--accent);padding:3px 9px;border-radius:999px;white-space:nowrap}
+details.wq>summary .t{flex:1;min-width:0}
+details.wq[open]>summary{border-bottom:1px solid var(--line)}
+.ans{padding:4px 16px 14px}
+.ans h5{font:700 .8rem var(--f-head);letter-spacing:.06em;text-transform:uppercase;color:var(--good);margin:14px 0 4px}
+.ans pre{white-space:pre;overflow-x:auto;background:var(--surface2);padding:10px 12px;border-radius:10px;font:500 .85rem/1.5 var(--f-mono);margin:8px 0}
+.fcw{perspective:1000px;margin:14px 0}
+.fc{position:relative;min-height:250px;cursor:pointer;transform-style:preserve-3d;transition:transform .5s;border-radius:16px}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;overflow:auto;backface-visibility:hidden;border-radius:16px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;box-shadow:var(--shadow)}
+.fc .back{transform:rotateY(180deg);background:var(--accent-soft)}
+.fc .face small{position:absolute;top:10px;inset-inline-start:14px;font:700 .7rem var(--f-head);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.fc .face div{font-weight:600;font-size:1.05rem;overflow-wrap:anywhere}
+.fcn{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;direction:ltr}
+.sheet{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));direction:ltr;text-align:left}
+.sheet .tile{box-shadow:var(--shadow)}
+.sheet .tile h4{margin:0 0 6px}
+.sheet ul{padding-inline-start:1.1em;margin:.3em 0}
+.sheet li{margin:.15em 0;font-size:.93rem;line-height:1.55}
+.ck{display:flex;gap:10px;align-items:flex-start;margin:6px 0;direction:ltr;text-align:left}
+.ck input{margin-top:6px;width:18px;height:18px;accent-color:var(--accent);flex:0 0 auto}
+.ck input:checked+span{color:var(--muted);text-decoration:line-through}
+.hide-x .x{display:none}
+.mx{font:600 .78rem/1.35 var(--f-mono);margin:0;white-space:pre;direction:ltr;text-align:left}#aTr td{padding:6px 8px}#aTr table{min-width:760px}
+</style>
+<div class="top">
+  <div class="wrap">
+    <div class="bar">
+      <div class="brand"><h1>AES · Advanced Encryption Standard</h1><p>Exam Preparation System &middot; all 21 slides</p></div>
+      <div class="actions">
+        <button class="ibtn" id="expandAll" type="button">Expand all</button>
+        <button class="ibtn" id="themeBtn" type="button" aria-label="Toggle dark or light mode">Dark</button>
+      </div>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab" role="tab" data-tab="explain" id="t-explain">1 · Explanation</button>
+      <button class="tab" role="tab" data-tab="summary" id="t-summary">2 · Summary</button>
+      <button class="tab" role="tab" data-tab="memory" id="t-memory">3 · Memory</button>
+      <button class="tab" role="tab" data-tab="mcq" id="t-mcq">4 · MCQs</button>
+      <button class="tab" role="tab" data-tab="written" id="t-written">5 · Written</button>
+      <button class="tab" role="tab" data-tab="revision" id="t-revision">6 · Revision</button>
+    </div>
+  </div>
+</div>
+<main class="wrap">
+<section class="panel" id="p-explain" hidden dir="rtl">
+<h2 class="ph">Phase 1 · Deep Understanding</h2>
+<p class="lede">كل الـ 21 slide متغطية. معظم الـ slides صور وأرقام، فالأرقام اتنقلت زي ما هي وأي حاجة من برّه الـ slides عليها علامة <span class="x">extra</span>.</p>
+<div class="box key"><span class="lbl">خريطة الموضوع</span>
+<div class="flow"><span class="chip a">Overview</span><i>→</i><span class="chip">Inputs / State</span><i>→</i><span class="chip">Round structure</span><i>→</i><span class="chip">SubBytes</span><i>→</i><span class="chip">ShiftRows</span><i>→</i><span class="chip">MixColumns</span><i>→</i><span class="chip">AddRoundKey</span><i>→</i><span class="chip">Key expansion</span></div>
+<p>الفكرة في جملة: <mark>AES بياخد 16 byte في مصفوفة 4×4 اسمها State، ويعمل عليها 10 rounds (لمفتاح 128 bit). كل round فيه 4 تحويلات: SubBytes، ShiftRows، MixColumns، AddRoundKey، ومفتاح كل round بيتولّد من المفتاح الأصلي بـ Key Expansion.</mark></p></div>
+
+<details class="sec" open><summary><span class="num">1</span><h3>Overview of AES <span class="en" style="font-weight:600;color:var(--muted)">(Slides 1–4)</span></h3></summary><div class="body">
+<div class="box def"><span class="lbl">Slide wording</span><p><b>AES</b> was published by <mark>NIST in 2001</mark>. A <b>symmetric key</b> encryption algorithm. Originally called <b>"Rijndael Cipher"</b> after the name of the developers. A <b>block cipher</b>: encrypts <b>128 bits (16 bytes)</b> at a time. Treats the 16 bytes as a <b>4×4 grid</b>. Longer messages are broken into 128-bit blocks, and each block is encrypted by the same steps separately.</p></div>
+<p><b>Learning objectives (Slide 2):</b> (1) overview of the general structure of AES، (2) فهم الـ <b>four transformations</b>، (3) شرح الـ <b>key expansion algorithm</b>.</p>
+<h4>AES Design (Slide 4)</h4>
+<div class="tw"><table><thead><tr><th>Key size (M bits)</th><th>Rounds</th></tr></thead><tbody><tr><td>128 bits</td><td>10 rounds</td></tr><tr><td>192 bits</td><td>12 rounds</td></tr><tr><td>256 bits</td><td>14 rounds</td></tr></tbody></table></div>
+<p>المدخلات: <b>Plaintext 128 bits</b> + <b>Key (128/192/256)</b> ← بيطلع <b>Ciphertext 128 bits</b>. حجم البلوك ثابت 128 مهما كان المفتاح.</p>
+<div class="box ana"><span class="lbl">Analogy</span><p>الـ block cipher زي ماكينة بتقطّع الرسالة لعلب كل واحدة 16 حرف، وكل علبة بتتخلط 10 مرات بنفس الوصفة. المفتاح الأكبر = عدد مرات خلط أكتر.</p></div>
+<div class="box key"><span class="lbl">Exam point</span><p>Symmetric = مفتاح واحد للتشفير والفك (عكس RSA). Rijndael هو الاسم الأصلي. 2001 و NIST.</p></div>
+</div></details>
+
+<details class="sec" open><summary><span class="num">2</span><h3>Inputs and the State matrix <span class="en" style="font-weight:600;color:var(--muted)">(Slide 5)</span></h3></summary><div class="body">
+<p>الرسالة والمفتاح 16 byte كل واحد بالـ hex. بيتحطوا في مصفوفة <b>column by column</b> (عمود بعد عمود).</p>
+<div class="box def"><span class="lbl">Slide example</span><p class="mono">Message: 32 43 f6 a8 88 5a 30 8d 31 31 98 a2 e0 37 07 34<br>Key: 2b 7e 15 16 28 ae d2 a6 ab f7 15 88 09 cf 4f 3c</p></div>
+<div class="tw"><table><thead><tr><th>State (Message)</th><th></th><th>Key</th></tr></thead><tbody><tr><td class="mono">32 88 31 e0<br>43 5a 31 37<br>f6 30 98 07<br>a8 8d a2 34</td><td></td><td class="mono">2b 28 ab 09<br>7e ae f7 cf<br>15 d2 15 4f<br>16 a6 88 3c</td></tr></tbody></table></div>
+<div class="box mem"><span class="lbl">Memory</span><p>أول 4 bytes (32 43 f6 a8) = العمود الأول، مش الصف الأول. غلطة الكتابة بالصف شائعة.</p></div>
+</div></details>
+
+<details class="sec" open><summary><span class="num">3</span><h3>Structure of the rounds <span class="en" style="font-weight:600;color:var(--muted)">(Slides 6–8)</span></h3></summary><div class="body">
+<div class="flow"><span class="chip a">Initial: AddRoundKey</span><i>→</i><span class="chip">9 main rounds: Sub · Shift · Mix · Add</span><i>→</i><span class="chip a">Final: Sub · Shift · Add</span></div>
+<ul><li><b>Initial round (Round 0):</b> AddRoundKey فقط، بالـ Cipher key الأصلي.</li><li><b>9 main rounds:</b> 1-SubBytes، 2-ShiftRows، 3-MixColumns، 4-AddRoundKey، كل round بـ Round key خاص بيها.</li><li><b>Final round (Round 10):</b> SubBytes، ShiftRows، AddRoundKey <mark>من غير MixColumns</mark> (Slide 8).</li></ul>
+<p>مجموع الـ round keys = 11 (الأصلي + 10) <span class="x">extra</span>. Slide 21: <i>"we will repeat those steps at each round"</i>.</p>
+<div class="box trap"><span class="lbl">Trap</span><p>الـ round الأخير مفيهوش MixColumns. وعدد الـ main rounds = 9 مش 10.</p></div>
+</div></details>
+
+<details class="sec" open><summary><span class="num">4</span><h3>Initial round: AddRoundKey <span class="en" style="font-weight:600;color:var(--muted)">(Slide 9)</span></h3></summary><div class="body">
+<p>State ⊕ Cipher key (XOR byte بـ byte). مثال: <span class="mono">32⊕2b = 19</span>.</p>
+<div class="tw"><table><thead><tr><th>Plaintext</th><th>⊕ Key</th><th>= Result</th></tr></thead><tbody><tr><td class="mono">32 88 31 e0<br>43 5a 31 37<br>f6 30 98 07<br>a8 8d a2 34</td><td class="mono">2b 28 ab 09<br>7e ae f7 cf<br>15 d2 15 4f<br>16 a6 88 3c</td><td class="mono">19 a0 9a e9<br>3d f4 c6 f8<br>e3 e2 8d 48<br>be 2b 2a 08</td></tr></tbody></table></div>
+</div></details>
+
+<details class="sec"><summary><span class="num">5</span><h3>1 · SubBytes <span class="en" style="font-weight:600;color:var(--muted)">(Slides 10–11)</span></h3></summary><div class="body">
+<p>كل byte بيتبدّل بقيمة من جدول ثابت اسمه <b>S-box</b> (16×16). الـ byte بالـ hex <b>XY</b>: <b>X = row</b>, <b>Y = column</b>.</p>
+<p class="mono">19→d4 · a0→e0 · 9a→b8 · e9→1e · 3d→27 · f4→bf · c6→b4 · f8→41 · e3→11 · e2→98 · 8d→5d · 48→52 · be→ae · 2b→f1 · 2a→e5 · 08→30</p>
+<div class="box ana"><span class="lbl">Analogy</span><p>زي قاموس بدائل: كل حرف له بديل ثابت. ده الجزء الوحيد <b>non-linear</b> في AES <span class="x">extra</span>.</p></div>
+<div class="tool"><h4>S-Box Lookup · اضغط أي خانة أو اكتب byte</h4><label for="sbIn">Hex byte (مثلا 53)</label><input type="text" id="sbIn" value="53" maxlength="2"><div class="out" id="sbOut"></div><div class="sbx" id="sbGrid"></div></div>
+</div></details>
+
+<details class="sec"><summary><span class="num">6</span><h3>2 · ShiftRows <span class="en" style="font-weight:600;color:var(--muted)">(Slide 12)</span></h3></summary><div class="body">
+<div class="tw"><table><thead><tr><th>Row</th><th>Rotate (left)</th><th>Before → After</th></tr></thead><tbody><tr><td>Row 0</td><td>no shift</td><td class="mono">d4 e0 b8 1e → d4 e0 b8 1e</td></tr><tr><td>Row 1</td><td>1 byte</td><td class="mono">27 bf b4 41 → bf b4 41 27</td></tr><tr><td>Row 2</td><td>2 bytes</td><td class="mono">11 98 5d 52 → 5d 52 11 98</td></tr><tr><td>Row 3</td><td>3 bytes</td><td class="mono">ae f1 e5 30 → 30 ae f1 e5</td></tr></tbody></table></div>
+<div class="box mem"><span class="lbl">Memory</span><p>رقم الصف = عدد الـ bytes. Row 0 ثابت. ShiftRows بيغيّر <b>المواضع</b> بس، مش القيم.</p></div>
+</div></details>
+
+<details class="sec"><summary><span class="num">7</span><h3>3 · MixColumns <span class="en" style="font-weight:600;color:var(--muted)">(Slides 13–15)</span></h3></summary><div class="body">
+<p>كل عمود بيتضرب في مصفوفة ثابتة (الحساب في GF(2⁸): الضرب بـ shift والجمع بـ XOR).</p>
+<p class="mono">[02 03 01 01]<br>[01 02 03 01]<br>[01 01 02 03]<br>[03 01 01 02]</p>
+<p>Output: <span class="mono">04 e0 48 28 / 66 cb f8 06 / 81 19 d3 26 / e5 9a 7a 4c</span>. أول خانة: <span class="mono">(d4·02) ⊕ (bf·03) ⊕ (5d) ⊕ (30) = 04</span> (الضرب في 01 يساوي نفس القيمة: 5d·01، 30·01).</p>
+<h4>الحل خطوة بخطوة (Slide 14)</h4>
+<ol><li><b>d4·02</b>: d4 = 11010100 → shift left = 10101000. الـ bit الأول كان 1 ⇒ XOR مع <b>1b</b> (00011011) = <b>10110011 (b3)</b>.</li><li><b>bf·03 = bf·02 ⊕ bf·01</b>: bf = 10111111 → shift = 01111110، الـ bit الأول 1 ⇒ ⊕1b = 01100101 (65). ثم ⊕bf = <b>11011010 (da)</b>.</li><li>b3 ⊕ da = <b>01101001 (69)</b>.</li><li>5d ⊕ 30 = 01011101 ⊕ 00110000 = <b>01101101 (6d)</b>.</li><li>69 ⊕ 6d = <b>00000100 = 04</b> ✓.</li></ol>
+<div class="box key"><span class="lbl">Rule</span><p><b>·02</b>: shift left 1 bit، ولو الـ MSB كان 1 اعمل XOR مع <b>1b</b>. <b>·03</b> = (·02) ⊕ نفس القيمة. <b>·01</b> = نفس القيمة.</p></div>
+<div class="tool"><h4>GF(2⁸) Calculator</h4><label for="gfIn">Hex byte</label><input type="text" id="gfIn" value="d4" maxlength="2"><div class="out" id="gfOut"></div></div>
+</div></details>
+
+<details class="sec"><summary><span class="num">8</span><h3>4 · AddRoundKey <span class="en" style="font-weight:600;color:var(--muted)">(Slide 16)</span></h3></summary><div class="body">
+<p>الـ State (بعد MixColumns) ⊕ Round key. هنا Round key 1 = <span class="mono">a0 88 23 2a / fa 54 a3 6c / fe 2c 39 76 / 17 b1 39 05</span>.</p>
+<p class="mono">04 66 81 e5 ⊕ a0 fa fe 17 = a4 9c 7f f2 (العمود الأول)<br>الناتج: a4 68 6b 02 / 9c 9f 5b 6a / 7f 35 ea 50 / f2 2b 43 49</p>
+<p>ده هو <b>الوحيد</b> اللي بيستخدم المفتاح. ودي بداية الـ round التانية.</p>
+</div></details>
+
+<details class="sec"><summary><span class="num">9</span><h3>Full encryption trace <span class="en" style="font-weight:600;color:var(--muted)">(Slides 17–18)</span></h3></summary><div class="body">
+<p>الجدول بيعرض لكل round: <b>Start of round → After SubBytes → After ShiftRows → After MixColumns → Round key</b>. Round 1 بالأرقام فوق. Round 10 مفيهوش MixColumns (عمود فاضي في الـ slide). جرّب الـ lab تحت لتشوف كل الـ 10 rounds محسوبة.</p>
+<div class="tool"><h4>AES Lab · Full trace (128-bit)</h4>
+<label for="aPt">Plaintext (32 hex)</label><input type="text" id="aPt" value="3243f6a8885a308d313198a2e0370734"><label for="aKey">Key (32 hex)</label><input type="text" id="aKey" value="2b7e151628aed2a6abf7158809cf4f3c"><div class="presets"><button class="fb" id="aReset" type="button">Slide values</button></div>
+<div class="out" id="aCt"></div><div class="rails" id="aTr"></div></div>
+</div></details>
+
+<details class="sec"><summary><span class="num">10</span><h3>Key expansion algorithm <span class="en" style="font-weight:600;color:var(--muted)">(Slides 19–21)</span></h3></summary><div class="body">
+<p>المفتاح الأصلي = 4 words <b>W0 W1 W2 W3</b> (كل word = عمود 4 bytes). بنولّد Round Key 1 … Round Key N بنفس الطريقة، والخطوات بتتكرر في كل round.</p>
+<h4>W0 الجديد (Slide 20)</h4>
+<div class="flow"><span class="chip">W3 = 09 cf 4f 3c</span><i>→</i><span class="chip a">RotWord → cf 4f 3c 09</span><i>→</i><span class="chip a">SubBytes → 8a 84 eb 01</span><i>→</i><span class="chip">⊕ W0 (2b 7e 15 16)</span><i>→</i><span class="chip">⊕ Rcon (01 00 00 00)</span><i>→</i><span class="chip a">a0 fa fe 17</span></div>
+<h4>W1, W2, W3 الجديدة</h4>
+<ul><li><b>W1 = W1(old) ⊕ W0(new)</b>: 28 ae d2 a6 ⊕ a0 fa fe 17 = <b>88 54 2c b1</b></li><li><b>W2 = W2(old) ⊕ W1(new)</b>: ab f7 15 88 ⊕ 88 54 2c b1 = <b>23 a3 39 39</b></li><li><b>W3 = W3(old) ⊕ W2(new)</b>: 09 cf 4f 3c ⊕ 23 a3 39 39 = <b>2a 6c 76 05</b></li></ul>
+<div class="tw"><table><thead><tr><th>Round</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr></thead><tbody><tr><td>Rcon</td><td class="mono">01</td><td class="mono">02</td><td class="mono">04</td><td class="mono">08</td><td class="mono">10</td><td class="mono">20</td><td class="mono">40</td><td class="mono">80</td><td class="mono">1B</td><td class="mono">36</td></tr></tbody></table></div>
+<div class="box trap"><span class="lbl">Trap</span><p>RotWord + SubBytes + Rcon بتتطبق على W0 الجديد بس. باقي الـ words XOR بسيط. و Rcon بيتغير كل round (01, 02, 04 …).</p></div>
+</div></details>
+</section>
+<section class="panel" id="p-summary" hidden dir="rtl">
+<h2 class="ph">Phase 2 · Smart Summary</h2>
+<p class="lede">High-yield فقط.</p>
+<details class="sec" open><summary><span class="num">A</span><h3>AES at a glance</h3></summary><div class="body"><ul>
+<li><b>NIST 2001</b> · <b>symmetric</b> · <b>block cipher</b> · اسمه الأصلي <b>Rijndael</b></li>
+<li>Block = <b>128 bits (16 bytes)</b> = <b>4×4 State</b> (column by column)</li>
+<li>Key <b>128/192/256</b> ⇒ <b>10/12/14</b> rounds</li>
+<li>Structure: <b>Initial AddRoundKey → 9 main rounds → Final round (no MixColumns)</b></li></ul></div></details>
+<details class="sec" open><summary><span class="num">B</span><h3>4 transformations</h3></summary><div class="body"><ul>
+<li><b>SubBytes</b>: كل byte ← S-box (XY: X row, Y column)</li>
+<li><b>ShiftRows</b>: row i تلف يسار <b>i</b> bytes</li>
+<li><b>MixColumns</b>: عمود × مصفوفة (02 03 01 01…) في GF(2⁸): ·02 = shift (+⊕1b)، ·03 = ·02 ⊕ x</li>
+<li><b>AddRoundKey</b>: State ⊕ Round key</li></ul></div></details>
+<details class="sec" open><summary><span class="num">C</span><h3>Key expansion</h3></summary><div class="body"><ul>
+<li>Key = <b>W0 W1 W2 W3</b></li>
+<li>W0new = <b>SubBytes(RotWord(W3)) ⊕ W0 ⊕ Rcon</b></li>
+<li>W1new = W1 ⊕ W0new · W2new = W2 ⊕ W1new · W3new = W3 ⊕ W2new</li>
+<li>Rcon: 01 02 04 08 10 20 40 80 1B 36</li></ul></div></details>
+<details class="sec" open><summary><span class="num">D</span><h3>Worked numbers (slides)</h3></summary><div class="body"><p class="mono">Initial: 19 a0 9a e9 / 3d f4 c6 f8 / e3 e2 8d 48 / be 2b 2a 08<br>SubBytes: d4 e0 b8 1e / 27 bf b4 41 / 11 98 5d 52 / ae f1 e5 30<br>ShiftRows: d4 e0 b8 1e / bf b4 41 27 / 5d 52 11 98 / 30 ae f1 e5<br>MixColumns: 04 e0 48 28 / 66 cb f8 06 / 81 19 d3 26 / e5 9a 7a 4c<br>+Round key 1 → a4 68 6b 02 / 9c 9f 5b 6a / 7f 35 ea 50 / f2 2b 43 49</p></div></details>
+</section>
+<section class="panel" id="p-memory" hidden dir="rtl">
+<h2 class="ph">Phase 3 · Memory Optimization</h2>
+<p class="lede">Chunking + mnemonics + جداول مقارنة + فخاخ + flashcards.</p>
+<details class="sec" open><summary><span class="num">1</span><h3>Mnemonics</h3></summary><div class="body">
+<div class="box mem"><span class="lbl">ترتيب التحويلات</span><p><mark>S-S-M-A</mark>: <b>S</b>ub · <b>S</b>hift · <b>M</b>ix · <b>A</b>dd. جملة: "<b>S</b>ome <b>S</b>tudents <b>M</b>ake <b>A</b>ces".</p></div>
+<div class="box mem"><span class="lbl">أرقام</span><p><b>128-192-256</b> ← <b>10-12-14</b> (كل 64 bit زيادة = round × 2 بالتقريب: +2 rounds لكل +64 bit). Initial + 9 + Final = 10 rounds.</p></div>
+<div class="box mem"><span class="lbl">ShiftRows</span><p>رقم الصف = عدد الخطوات: 0, 1, 2, 3.</p></div>
+<div class="box mem"><span class="lbl">Spaced repetition</span><p>اليوم 1: اقرأ + Lab. اليوم 2: flashcards. اليوم 4: MCQs. اليوم 7: حل الـ trace بإيدك.</p></div></div></details>
+<details class="sec" open><summary><span class="num">2</span><h3>Comparison tables</h3></summary><div class="body">
+<div class="tw"><table><thead><tr><th>Step</th><th>Changes</th><th>Uses key?</th><th>Core operation</th></tr></thead><tbody>
+<tr><td>SubBytes</td><td>values</td><td>No</td><td>S-box lookup</td></tr>
+<tr><td>ShiftRows</td><td>positions</td><td>No</td><td>row rotation</td></tr>
+<tr><td>MixColumns</td><td>values (column)</td><td>No</td><td>matrix × column, GF(2⁸)</td></tr>
+<tr><td>AddRoundKey</td><td>values</td><td><b>Yes</b></td><td>XOR</td></tr></tbody></table></div>
+<div class="tw"><table><thead><tr><th>Round</th><th>Steps</th></tr></thead><tbody><tr><td>Initial (0)</td><td>AddRoundKey</td></tr><tr><td>Main (1–9)</td><td>Sub, Shift, Mix, Add</td></tr><tr><td>Final (10)</td><td>Sub, Shift, Add</td></tr></tbody></table></div>
+<div class="tw"><table><thead><tr><th>AES</th><th>RSA</th></tr></thead><tbody><tr><td>Symmetric <span class="x">extra</span></td><td>Asymmetric</td></tr><tr><td>Block cipher, 128 bit</td><td>Public/private keys</td></tr></tbody></table></div></div></details>
+<details class="sec" open><summary><span class="num">3</span><h3>Common mistakes & traps</h3></summary><div class="body"><div class="box trap"><span class="lbl">Traps</span><ul>
+<li>الـ State بيتملا <b>بالأعمدة</b> مش بالصفوف.</li>
+<li>Main rounds = <b>9</b>، والـ final round <b>بدون MixColumns</b>.</li>
+<li>ShiftRows بتلف <b>يسار</b>، وRow 0 ثابت.</li>
+<li>S-box: <b>X = row, Y = column</b> (S(53): row 5, col 3 = ED).</li>
+<li>·03 = ·02 ⊕ x (مش ·02 + 1).</li>
+<li>XOR مع 1b بس لما الـ MSB = 1.</li>
+<li>AddRoundKey هو الخطوة الوحيدة اللي فيها مفتاح، وبيحصل أول وآخر كل round.</li></ul></div></div></details>
+<details class="sec" open><summary><span class="num">4</span><h3>Flashcards</h3></summary><div class="body">
+<div class="fcn" style="justify-content:space-between;margin-bottom:4px"><span id="fcCount" class="sm-btn" style="border:0;background:none"></span><span><button class="sm-btn" id="fcFilter" type="button" aria-pressed="false">Show only Hard</button></span></div>
+<div class="fcw"><div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard, press to flip"><div class="face front" dir="auto"><small>Question</small><div id="fcQ"></div></div><div class="face back" dir="auto"><small>Answer</small><div id="fcA"></div></div></div></div>
+<div class="fcn"><button class="fb" id="fcPrev" type="button">Prev</button><button class="fb" id="fcHard" type="button" aria-pressed="false">Mark Hard</button><button class="fb" id="fcShuf" type="button">Shuffle</button><button class="fb" id="fcNext" type="button">Next</button></div></div></details>
+</section>
+<section class="panel" id="p-mcq" hidden><h2 class="ph">Phase 4 · MCQs <span class="x" style="font-size:.7rem">27 questions</span></h2><p class="lede" dir="rtl">اضغط على اختيار عشان تشوف الإجابة والتفسير.</p><div class="score" id="score"><div class="row"><span id="sAns"></span><span id="sOk">Correct 0</span><span id="sAcc">Accuracy –</span></div><div class="pbar"><i id="sBar"></i></div></div>
+<div class="ctrls" role="group"><button class="fb" data-lv="all" aria-pressed="true">All</button><button class="fb" data-lv="easy" aria-pressed="false">Easy</button><button class="fb" data-lv="medium" aria-pressed="false">Medium</button><button class="fb" data-lv="hard" aria-pressed="false">Hard</button><button class="fb" data-lv="tricky" aria-pressed="false">Tricky</button><span style="flex:1"></span><button class="fb" id="mShuf" type="button">Shuffle</button><button class="fb" id="mReveal" type="button" aria-pressed="false">Show all answers</button><button class="fb" id="mReset" type="button">Reset</button></div>
+<div id="mList"></div>
+<div class="box key" id="mDone" hidden dir="rtl"><span class="lbl">Result</span><p id="mDoneTxt"></p></div></section>
+<section class="panel" id="p-written" hidden><h2 class="ph">Phase 4 · Written Questions</h2><p class="lede" dir="rtl">اكتب إجابتك على ورقة الأول وبعدين قارن بالـ model answer.</p><h3 style="margin:18px 0 10px">Short-answer</h3>
+<details class="wq"><summary><span class="mk">2 marks</span><span class="t">S1. What is AES?</span></summary><div class="ans"><h5>Model answer</h5><p><b>AES</b> (Advanced Encryption Standard) is a <b>symmetric key block cipher</b> published by <b>NIST in 2001</b>, originally called <b>Rijndael</b>. It encrypts <b>128 bits (16 bytes)</b> at a time, using 128-, 192- or 256-bit keys.</p></div></details>
+<details class="wq"><summary><span class="mk">3 marks</span><span class="t">S2. State the number of rounds for each key size, and the structure of the rounds.</span></summary><div class="ans"><h5>Model answer</h5><p>128-bit key: <b>10</b> rounds; 192-bit: <b>12</b>; 256-bit: <b>14</b>. Structure: an <b>initial AddRoundKey</b>, then <b>9 main rounds</b> (SubBytes, ShiftRows, MixColumns, AddRoundKey), then a <b>final round</b> (SubBytes, ShiftRows, AddRoundKey, <b>no MixColumns</b>).</p></div></details>
+<details class="wq"><summary><span class="mk">4 marks</span><span class="t">S3. Explain the four AES transformations.</span></summary><div class="ans"><h5>Model answer</h5><ul><li><b>SubBytes</b>: each byte replaced using the S-box (X = row, Y = column).</li><li><b>ShiftRows</b>: row i rotated left by i bytes.</li><li><b>MixColumns</b>: each column multiplied by the fixed matrix in GF(2⁸).</li><li><b>AddRoundKey</b>: XOR of the State with the round key.</li></ul></div></details>
+<details class="wq"><summary><span class="mk">3 marks</span><span class="t">S4. Apply ShiftRows to: d4 e0 b8 1e / 27 bf b4 41 / 11 98 5d 52 / ae f1 e5 30.</span></summary><div class="ans"><h5>Model answer</h5><pre>d4 e0 b8 1e
+bf b4 41 27
+5d 52 11 98
+30 ae f1 e5</pre><p>Row 0 unchanged; row 1 rotated by 1; row 2 by 2; row 3 by 3.</p></div></details>
+<h3 style="margin:18px 0 10px">Long-form</h3>
+<details class="wq"><summary><span class="mk">6 marks</span><span class="t">L1. Compute the first byte of MixColumns for column (d4, bf, 5d, 30).</span></summary><div class="ans"><h5>Model answer</h5><pre>d4·02 = 10101000 ⊕ 1b = 10110011 (b3)
+bf·03 = bf·02 ⊕ bf = 01100101 ⊕ 10111111 = da
+b3 ⊕ da = 69
+5d ⊕ 30 = 6d
+69 ⊕ 6d = 04</pre><p>Result: <b>04</b> (first byte of the output column).</p></div></details>
+<details class="wq"><summary><span class="mk">6 marks</span><span class="t">L2. Describe the AES key expansion and compute Round Key 1 column W0 for key 2b 7e 15 16 28 ae d2 a6 ab f7 15 88 09 cf 4f 3c.</span></summary><div class="ans"><h5>Model answer</h5><ol><li>Take W3 = 09 cf 4f 3c. <b>RotWord</b> → cf 4f 3c 09.</li><li><b>SubBytes</b> → 8a 84 eb 01.</li><li>⊕ W0 (2b 7e 15 16) → a1 fa fe 17, then ⊕ <b>Rcon</b> (01 00 00 00) → <b>a0 fa fe 17</b>.</li><li>Then W1 = 88 54 2c b1, W2 = 23 a3 39 39, W3 = 2a 6c 76 05 (each = old word ⊕ previous new word).</li></ol><p>Repeated at each round with the next Rcon.</p></div></details>
+</section>
+<section class="panel" id="p-revision" hidden>
+<h2 class="ph">Phase 5 · Rapid Revision</h2>
+<h3 style="margin:8px 0 10px">One-page revision sheet</h3>
+<div class="sheet">
+<div class="tile"><h4>Identity</h4><p><b>AES</b> · NIST 2001 · symmetric block cipher · Rijndael · 128-bit block (4×4 State, by columns)</p></div>
+<div class="tile"><h4>Rounds</h4><ul><li>128→<b>10</b> · 192→<b>12</b> · 256→<b>14</b></li><li>Initial AddRoundKey + 9 main + final (no Mix)</li></ul></div>
+<div class="tile"><h4>SubBytes</h4><ul><li>S-box, XY: X row, Y column</li><li>S(53)=ED · S(00)=63 · S(19)=D4</li></ul></div>
+<div class="tile"><h4>ShiftRows</h4><ul><li>Row i left by i</li><li>27 bf b4 41 → bf b4 41 27</li></ul></div>
+<div class="tile"><h4>MixColumns</h4><ul><li>Matrix 02 03 01 01 …</li><li>·02: shift, ⊕1b if MSB=1</li><li>·03 = ·02 ⊕ x</li><li>d4·02=b3 · bf·03=da · result 04</li></ul></div>
+<div class="tile"><h4>AddRoundKey</h4><ul><li>State ⊕ Round key</li><li>04 66 81 e5 ⊕ a0 fa fe 17 = a4 9c 7f f2</li></ul></div>
+<div class="tile"><h4>Key expansion</h4><ul><li>W0new = Sub(Rot(W3)) ⊕ W0 ⊕ Rcon</li><li>Wi new = Wi ⊕ W(i−1) new</li><li>Rcon 01 02 04 08 10 20 40 80 1B 36</li></ul></div>
+<div class="tile"><h4>Top traps</h4><ul><li>9 main rounds</li><li>No MixColumns at the end</li><li>State by columns</li><li>Only AddRoundKey uses key</li></ul></div>
+</div>
+<h3 style="margin:18px 0 10px">Night-before cheat sheet</h3>
+<div class="tw"><table><tbody><tr><td>Order</td><td>Sub → Shift → Mix → Add</td></tr><tr><td>Numbers</td><td>128/10 · 192/12 · 256/14</td></tr><tr><td>Example chain</td><td>19 a0 … → d4 e0 … → d4 e0 … (shifted) → 04 e0 … → a4 68 …</td></tr></tbody></table></div>
+<h4 style="color:var(--accent)">Last-minute checklist</h4><div id="ckList"></div>
+</section>
+</main>
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var root=document.documentElement;
+
+/* ---------- theme ---------- */
+function eff(){var a=root.getAttribute('data-theme');if(a)return a;return (window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}
+function themeLabel(){$('#themeBtn').textContent=eff()==='dark'?'Light':'Dark'}
+try{var st=localStorage.getItem('aes-theme');if(st)root.setAttribute('data-theme',st)}catch(e){}
+themeLabel();
+$('#themeBtn').addEventListener('click',function(){var n=eff()==='dark'?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('aes-theme',n)}catch(e){}themeLabel()});
+
+/* ---------- tabs ---------- */
+var TABS=['explain','summary','memory','mcq','written','revision'];
+function show(name){
+  if(TABS.indexOf(name)<0)name='explain';
+  TABS.forEach(function(t){var p=$('#p-'+t),b=$('#t-'+t);p.hidden=(t!==name);b.setAttribute('aria-selected',t===name?'true':'false');b.tabIndex=t===name?0:-1});
+  window.scrollTo(0,0);expLabel();
+  try{localStorage.setItem('aes-tab',name)}catch(e){}
+}
+function current(){var h=(location.hash||'').replace('#','');if(TABS.indexOf(h)>=0)return h;var s=null;try{s=localStorage.getItem('aes-tab')}catch(e){}return TABS.indexOf(s)>=0?s:'explain'}
+$$('.tab').forEach(function(b){b.addEventListener('click',function(){var n=b.getAttribute('data-tab');if(location.hash==='#'+n)show(n);else location.hash=n})});
+window.addEventListener('hashchange',function(){show(current())});
+
+/* expand / collapse */
+function activePanel(){return $$('.panel').filter(function(p){return !p.hidden})[0]}
+function dets(){return $$('details',activePanel())}
+function expLabel(){var d=dets();var allOpen=d.length&&d.every(function(x){return x.open});$('#expandAll').textContent=allOpen?'Collapse all':'Expand all'}
+$('#expandAll').addEventListener('click',function(){var d=dets();var allOpen=d.every(function(x){return x.open});d.forEach(function(x){x.open=!allOpen});expLabel()});
+document.addEventListener('toggle',function(e){if(e.target.tagName==='DETAILS')expLabel()},true);
+
+
+/* ---------- AES lab ---------- */
+function xt(a){a<<=1;return a&256?(a^0x11b)&255:a}
+function gm(a,b){var r=0;while(b){if(b&1)r^=a;a=xt(a);b>>=1}return r}
+function sbx(a){var x=0;if(a){for(var i=1;i<256;i++)if(gm(a,i)===1){x=i;break}}var r=0x63;for(var k=0;k<5;k++)r^=((x<<k)|(x>>(8-k)))&255;return r}
+var S=[];for(var si=0;si<256;si++)S.push(sbx(si));
+var HX=function(b){return ('0'+b.toString(16)).slice(-2)};
+(function(){var H='0123456789abcdef',h='<table><thead><tr><th></th>';for(var c=0;c<16;c++)h+='<th data-c="'+c+'">'+H[c]+'</th>';h+='</tr></thead><tbody>';for(var r=0;r<16;r++){h+='<tr><th data-r="'+r+'">'+H[r]+'</th>';for(var c2=0;c2<16;c2++)h+='<td data-r="'+r+'" data-c="'+c2+'">'+HX(S[r*16+c2])+'</td>';h+='</tr>'}$('#sbGrid').innerHTML=h+'</tbody></table>'})();
+function sbRun(){var v=$('#sbIn').value.trim().toLowerCase(),o=$('#sbOut');$$('#sbGrid .sel,#sbGrid .rw,#sbGrid .on').forEach(function(x){x.classList.remove('sel','rw','on')});if(!/^[0-9a-f]{2}$/.test(v)){o.textContent='Type two hex digits, e.g. 53';return}var r=parseInt(v[0],16),c=parseInt(v[1],16);o.textContent='S('+v.toUpperCase()+') = '+HX(S[r*16+c]).toUpperCase()+'  (row '+v[0]+', column '+v[1]+')';$$('#sbGrid td[data-r="'+r+'"]').forEach(function(x){x.classList.add('rw')});$$('#sbGrid th[data-c="'+c+'"]').forEach(function(x){x.classList.add('on')});$('#sbGrid td[data-r="'+r+'"][data-c="'+c+'"]').classList.add('sel')}
+$('#sbIn').addEventListener('input',sbRun);
+$('#sbGrid').addEventListener('click',function(ev){var t=ev.target.closest('td');if(!t)return;var H='0123456789abcdef';$('#sbIn').value=H[+t.dataset.r]+H[+t.dataset.c];sbRun()});sbRun();
+function bin(n){return ('00000000'+n.toString(2)).slice(-8)}
+function gfRun(){var v=$('#gfIn').value.trim().toLowerCase(),o=$('#gfOut');if(!/^[0-9a-f]{2}$/.test(v)){o.textContent='Type two hex digits';return}var a=parseInt(v,16),m=xt(a);o.innerHTML=v+' = '+bin(a)+'<br>·02 = '+HX(m)+' ('+bin(m)+(a&128?', MSB was 1 → ⊕1b':', MSB was 0 → no XOR')+')<br>·03 = '+HX(m^a)}
+$('#gfIn').addEventListener('input',gfRun);gfRun();
+var DEF={p:'3243f6a8885a308d313198a2e0370734',k:'2b7e151628aed2a6abf7158809cf4f3c'};
+function hb(s){var o=[];for(var i=0;i<32;i+=2)o.push(parseInt(s.substr(i,2),16));return o}
+function mx(s){var t=[];for(var r=0;r<4;r++){var l=[];for(var c=0;c<4;c++)l.push(HX(s[c*4+r]));t.push(l.join(' '))}return '<pre class="mx">'+t.join('\n')+'</pre>'}
+function aesRun(){
+  var ps=$('#aPt').value.trim().toLowerCase(),ks=$('#aKey').value.trim().toLowerCase(),o=$('#aTr');
+  if(!/^[0-9a-f]{32}$/.test(ps)||!/^[0-9a-f]{32}$/.test(ks)){o.innerHTML='';$('#aCt').textContent='Enter exactly 32 hex digits in each box.';return}
+  var key=hb(ks),w=[],rc=1,i,j;for(i=0;i<4;i++)w.push(key.slice(4*i,4*i+4));
+  for(i=4;i<44;i++){var t=w[i-1].slice();if(i%4===0){t=t.slice(1).concat(t[0]).map(function(b){return S[b]});t[0]^=rc;rc=xt(rc)}w.push(w[i-4].map(function(b,q){return b^t[q]}))}
+  var rk=function(r){return [].concat(w[4*r],w[4*r+1],w[4*r+2],w[4*r+3])};
+  var st=hb(ps).map(function(b,q){return b^rk(0)[q]}),rows='<tr><td>Input ⊕ Key 0</td><td>'+mx(hb(ps))+'</td><td></td><td></td><td></td><td>'+mx(rk(0))+'</td></tr>';
+  for(var r=1;r<=10;r++){
+    var a=st,b=a.map(function(x){return S[x]}),c=[];for(var cc=0;cc<4;cc++)for(var rr=0;rr<4;rr++)c.push(b[((cc+rr)%4)*4+rr]);
+    var d=c.slice();if(r<10){d=[];for(var k2=0;k2<4;k2++){var x=c.slice(k2*4,k2*4+4);d.push(gm(x[0],2)^gm(x[1],3)^x[2]^x[3],x[0]^gm(x[1],2)^gm(x[2],3)^x[3],x[0]^x[1]^gm(x[2],2)^gm(x[3],3),gm(x[0],3)^x[1]^x[2]^gm(x[3],2))}}
+    var K=rk(r);st=d.map(function(v,q){return v^K[q]});
+    rows+='<tr><td>Round '+r+'</td><td>'+mx(a)+'</td><td>'+mx(b)+'</td><td>'+mx(c)+'</td><td>'+(r<10?mx(d):'<i>skipped</i>')+'</td><td>'+mx(K)+'</td></tr>';
+  }
+  o.innerHTML='<div class="tw"><table id="aTbl"><thead><tr><th>Round</th><th>Start</th><th>SubBytes</th><th>ShiftRows</th><th>MixColumns</th><th>Round key</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  $('#aCt').textContent='Ciphertext: '+st.map(HX).join(' ');
+}
+$('#aPt').addEventListener('input',aesRun);$('#aKey').addEventListener('input',aesRun);
+$('#aReset').addEventListener('click',function(){$('#aPt').value=DEF.p;$('#aKey').value=DEF.k;aesRun()});aesRun();
+var MCQ=[
+{"l": "easy", "q": "AES was published by which organization, and when?", "c": "NIST, 2001", "w": ["IEEE, 2001", "NIST, 1977", "MIT, 2001"], "e": "Slide 3: <b>NIST in 2001</b>. (MIT 1977 هو RSA.)"},
+{"l": "easy", "q": "AES is…", "c": "a symmetric block cipher", "w": ["an asymmetric algorithm", "a stream cipher", "a hash function"], "e": "<b>Symmetric</b> key + <b>block cipher</b>."},
+{"l": "easy", "q": "The original name of AES is…", "c": "Rijndael", "w": ["Rivest", "Feistel", "Lucifer"], "e": "Slide 3: <b>\"Rijndael Cipher\"</b> نسبة لاسم المطورين."},
+{"l": "easy", "q": "AES block size is…", "c": "128 bits (16 bytes)", "w": ["64 bits", "256 bits", "Equal to key size"], "e": "دايمًا <b>128 bit</b> مهما كان المفتاح."},
+{"l": "easy", "q": "The 16 bytes are arranged as…", "c": "a 4×4 grid (State)", "w": ["a 2×8 grid", "a 16×1 row", "a 8×8 grid"], "e": "Slide 3: <b>4×4 grid</b>."},
+{"l": "easy", "q": "How many rounds for a 128-bit key?", "c": "10", "w": ["9", "12", "14"], "e": "Slide 4: 128→10، 192→12، 256→14."},
+{"l": "easy", "q": "How many rounds for a 256-bit key?", "c": "14", "w": ["10", "12", "16"], "e": "Slide 4: <b>256 bits → 14 rounds</b>."},
+{"l": "easy", "q": "Which is NOT one of the four AES transformations?", "c": "Substitution cipher shift", "w": ["SubBytes", "MixColumns", "AddRoundKey"], "e": "التحويلات: SubBytes, ShiftRows, MixColumns, AddRoundKey."},
+{"l": "medium", "q": "The correct order of operations in a main round is…", "c": "SubBytes, ShiftRows, MixColumns, AddRoundKey", "w": ["ShiftRows, SubBytes, AddRoundKey, MixColumns", "AddRoundKey, SubBytes, MixColumns, ShiftRows", "MixColumns, SubBytes, ShiftRows, AddRoundKey"], "e": "Slide 7: S-S-M-A."},
+{"l": "medium", "q": "What does the initial round contain?", "c": "Only AddRoundKey", "w": ["SubBytes only", "All four transformations", "ShiftRows and MixColumns"], "e": "Slide 8: <b>initial round = AddRoundKey</b> بالـ cipher key."},
+{"l": "medium", "q": "How many main rounds come between the initial and final round (128-bit)?", "c": "9", "w": ["10", "8", "11"], "e": "Slide 8: <b>9 main rounds</b>."},
+{"l": "medium", "q": "In the S-Box, input byte 53 is looked up at…", "c": "row 5, column 3", "w": ["row 3, column 5", "row 53", "column 53"], "e": "<b>X = row, Y = column</b>. S(53) = ED."},
+{"l": "medium", "q": "After the initial AddRoundKey, 32 ⊕ 2b equals…", "c": "19", "w": ["f9", "5d", "a0"], "e": "0x32 ⊕ 0x2b = 0x19 (Slide 9)."},
+{"l": "medium", "q": "SubBytes maps 19 → ?", "c": "d4", "w": ["19", "a0", "e0"], "e": "Slide 11: 19→<b>d4</b>."},
+{"l": "medium", "q": "ShiftRows rotates row 2 by…", "c": "2 bytes", "w": ["1 byte", "3 bytes", "0 bytes"], "e": "Slide 12: row 1 by 1، row 2 by 2، row 3 by 3."},
+{"l": "medium", "q": "ShiftRows turns row 1 (27 bf b4 41) into…", "c": "bf b4 41 27", "w": ["41 27 bf b4", "b4 41 27 bf", "27 41 b4 bf"], "e": "يلف <b>يسار</b> بـ 1."},
+{"l": "medium", "q": "Which transformation uses the round key?", "c": "AddRoundKey", "w": ["SubBytes", "ShiftRows", "MixColumns"], "e": "AddRoundKey فقط (XOR)."},
+{"l": "hard", "q": "In MixColumns, what is d4·02?", "c": "b3", "w": ["a8", "d4", "1b"], "e": "d4 = 11010100 → shift 10101000 ⊕ 1b = <b>10110011 (b3)</b>."},
+{"l": "hard", "q": "The first byte of the MixColumns output for column (d4, bf, 5d, 30) is…", "c": "04", "w": ["e0", "66", "b3"], "e": "b3 ⊕ da ⊕ 5d ⊕ 30 = <b>04</b> (Slide 14)."},
+{"l": "hard", "q": "In GF(2⁸) multiplication by 03 equals…", "c": "(x·02) ⊕ x", "w": ["x·02 + 1", "x ⊕ 1b", "x shifted right"], "e": "·03 = ·02 ⊕ ·01."},
+{"l": "hard", "q": "In key expansion, the new W0 is computed using…", "c": "RotWord, SubBytes, XOR with W0 and Rcon", "w": ["XOR of W1 and W2 only", "SubBytes of W0", "MixColumns of W3"], "e": "Slide 20: W3 → RotWord → SubBytes → ⊕W0 → ⊕Rcon."},
+{"l": "hard", "q": "For key 2b7e…, what is Round Key 1 W0?", "c": "a0 fa fe 17", "w": ["2a 6c 76 05", "88 54 2c b1", "a1 fa fe 17"], "e": "Slide 20: <b>a0 fa fe 17</b>."},
+{"l": "hard", "q": "New W1 = ?", "c": "Old W1 ⊕ new W0 = 88 54 2c b1", "w": ["Old W1 ⊕ old W0", "RotWord(W1)", "Old W2 ⊕ new W0"], "e": "28 ae d2 a6 ⊕ a0 fa fe 17 = 88 54 2c b1."},
+{"l": "tricky", "q": "Which statement about the final round is true?", "c": "It has no MixColumns", "w": ["It has no AddRoundKey", "It has no SubBytes", "It has MixColumns twice"], "e": "Slide 8: SubBytes, ShiftRows, AddRoundKey فقط."},
+{"l": "tricky", "q": "The State is filled from the message…", "c": "column by column", "w": ["row by row", "diagonally", "randomly"], "e": "32 43 f6 a8 = العمود الأول (Slide 5)."},
+{"l": "tricky", "q": "Which transformation changes only positions, not byte values?", "c": "ShiftRows", "w": ["SubBytes", "MixColumns", "AddRoundKey"], "e": "ShiftRows بتبدّل مواضع."},
+{"l": "tricky", "q": "A longer message (more than 128 bits) is handled by…", "c": "splitting into 128-bit blocks, each encrypted separately with the same steps", "w": ["increasing the block size", "using more rounds", "using a bigger S-box"], "e": "Slide 3."}
+];
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function mk(){return MCQ.map(function(m,i){return {i:i,m:m,opts:shuf([m.c].concat(m.w)),chosen:null,exOpen:true,rev:false,still:false}})}
+var items=mk(),filter='all',revealAll=false;
+function byIndex(i){for(var k=0;k<items.length;k++)if(items[k].i===i)return items[k]}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function card(it){
+  var m=it.m,done=it.chosen!==null,known=done||it.rev||revealAll;
+  var d=document.createElement('div');d.className='q'+(done?' done':'')+(it.still?' still':'');d.dataset.i=it.i;
+  var h='<div class="qh"><span class="qn">Q'+(it.i+1)+'</span><span class="lv '+m.l+'">'+m.l+'</span>'+(m.x?'<span class="x">beyond slides</span>':'')+'</div><p class="qt" dir="auto">'+esc(m.q)+'</p>';
+  it.opts.forEach(function(o,k){
+    var cls='opt';if(known&&o===m.c)cls+=' ok';else if(done&&o===it.chosen)cls+=' no';
+    h+='<button type="button" class="'+cls+'" data-k="'+k+'"'+((done||it.rev)?' disabled':'')+'><span class="l">'+'ABCD'[k]+'</span><span dir="auto">'+esc(o)+'</span></button>';
+  });
+  var tone=done?(it.chosen===m.c?'key':'trap'):'ana',lab=done?(it.chosen===m.c?'Correct · صح':'Wrong · غلط'):'Answer';
+  h+='<div class="ex'+(known&&it.exOpen?' show':'')+'"><div class="box '+tone+'"><span class="lbl">'+lab+'</span><p>'+m.e+'</p></div></div><div class="ln">';
+  if(!known)h+='<button type="button" class="sm-btn" data-act="rev">Show answer</button>';
+  else h+='<button type="button" class="sm-btn" data-act="ex">'+(it.exOpen?'Hide':'Show')+' explanation</button>';
+  d.innerHTML=h+'</div>';return d;
+}
+function render(){
+  var list=$('#mList');list.innerHTML='';
+  items.filter(function(it){return filter==='all'||it.m.l===filter}).forEach(function(it){it.still=false;list.appendChild(card(it))});
+}
+function score(){
+  var a=items.filter(function(i){return i.chosen!==null}),ok=a.filter(function(i){return i.chosen===i.m.c});
+  $('#sAns').textContent='Answered '+a.length+' / '+MCQ.length;$('#sOk').textContent='Correct '+ok.length;
+  $('#sAcc').textContent='Accuracy '+(a.length?Math.round(ok.length/a.length*100)+'%':'–');
+  $('#sBar').style.width=(a.length/MCQ.length*100)+'%';
+  var dn=$('#mDone');
+  if(a.length===MCQ.length){var p=Math.round(ok.length/MCQ.length*100);dn.hidden=false;
+    $('#mDoneTxt').textContent='النتيجة '+ok.length+' / '+MCQ.length+' ('+p+'%). '+(p>=90?'ممتاز. ركّز بس على الأسئلة Tricky اللي غلطت فيها.':p>=70?'كويس. راجع الأسئلة الغلط من Memory ← Traps وجرّب تاني بعد يوم.':'محتاج مراجعة. ارجع للـ Explanation و Memory وبعدين جرّب Reset.')}
+  else dn.hidden=true;
+}
+$('#mList').addEventListener('click',function(e){
+  var c=e.target.closest('.q');if(!c)return;var it=byIndex(+c.dataset.i);if(!it)return;
+  var o=e.target.closest('.opt'),b=e.target.closest('[data-act]');
+  if(o&&it.chosen===null&&!it.rev){it.chosen=it.opts[+o.dataset.k];it.exOpen=true;it.still=true;c.replaceWith(card(it));score()}
+  else if(b){if(b.dataset.act==='rev'){it.rev=true;it.exOpen=true}else{it.exOpen=!it.exOpen}it.still=true;c.replaceWith(card(it))}
+});
+$$('.ctrls [data-lv]').forEach(function(b){b.addEventListener('click',function(){filter=b.dataset.lv;$$('.ctrls [data-lv]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});render()})});
+$('#mShuf').addEventListener('click',function(){items=shuf(items);items.forEach(function(it){if(it.chosen===null&&!it.rev)it.opts=shuf(it.opts)});render()});
+$('#mReveal').addEventListener('click',function(){revealAll=!revealAll;this.setAttribute('aria-pressed',revealAll?'true':'false');this.textContent=revealAll?'Hide all answers':'Show all answers';render()});
+$('#mReset').addEventListener('click',function(){items=mk();revealAll=false;var r=$('#mReveal');r.setAttribute('aria-pressed','false');r.textContent='Show all answers';score();render()});
+$('#sAns').textContent='Answered 0 / '+MCQ.length;
+render();score();
+
+/* flashcards */
+var FC=[["Who published AES and when?", "NIST, 2001. Originally Rijndael."], ["Key sizes and rounds", "128→10, 192→12, 256→14"], ["Round structure", "Initial AddRoundKey · 9 main rounds · Final round without MixColumns"], ["4 transformations (order)", "SubBytes, ShiftRows, MixColumns, AddRoundKey"], ["SubBytes", "Replace each byte using the S-box. X = row, Y = column."], ["ShiftRows", "Row i rotated left by i bytes."], ["MixColumns", "Column × fixed matrix in GF(2⁸): ·02 shift (⊕1b if MSB=1), ·03 = ·02 ⊕ x"], ["AddRoundKey", "State ⊕ Round key"], ["d4·02", "b3"], ["MixColumns first byte (d4 bf 5d 30)", "04"], ["Key expansion W0 new", "SubBytes(RotWord(W3)) ⊕ W0 ⊕ Rcon"], ["W1/W2/W3 new", "W1⊕W0new, W2⊕W1new, W3⊕W2new"], ["Rcon values", "01 02 04 08 10 20 40 80 1B 36"], ["Round key 1", "a0 88 23 2a / fa 54 a3 6c / fe 2c 39 76 / 17 b1 39 05"]];
+var fi=0,hard={},onlyHard=false,fcOrder=FC.map(function(_,i){return i});
+function fcList(){return onlyHard?fcOrder.filter(function(i){return hard[i]}):fcOrder}
+function fcRender(){
+  var L=fcList();var el=$('#fc');el.classList.remove('flip');
+  if(!L.length){$('#fcQ').textContent='No Hard cards yet. Mark some as Hard first.';$('#fcA').textContent='';$('#fcCount').textContent='0 / 0';return}
+  if(fi>=L.length)fi=0;var k=L[fi];
+  $('#fcQ').textContent=FC[k][0];$('#fcA').textContent=FC[k][1];
+  $('#fcCount').textContent=(fi+1)+' / '+L.length+'  ·  Hard: '+Object.keys(hard).filter(function(x){return hard[x]}).length;
+  var hb=$('#fcHard');hb.setAttribute('aria-pressed',hard[k]?'true':'false');hb.textContent=hard[k]?'Marked Hard':'Mark Hard';
+}
+function flip(){$('#fc').classList.toggle('flip')}
+$('#fc').addEventListener('click',flip);
+$('#fc').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}});
+$('#fcNext').addEventListener('click',function(){fi=(fi+1)%Math.max(1,fcList().length);fcRender()});
+$('#fcPrev').addEventListener('click',function(){var n=Math.max(1,fcList().length);fi=(fi-1+n)%n;fcRender()});
+$('#fcShuf').addEventListener('click',function(){fcOrder=shuf(fcOrder);fi=0;fcRender()});
+$('#fcHard').addEventListener('click',function(){var L=fcList();if(!L.length)return;var k=L[fi];hard[k]=!hard[k];fcRender();$('#fc').classList.remove('flip')});
+$('#fcFilter').addEventListener('click',function(){onlyHard=!onlyHard;this.setAttribute('aria-pressed',onlyHard?'true':'false');this.textContent=onlyHard?'Show all cards':'Show only Hard';fi=0;fcRender()});
+fcRender();
+
+/* checklist */
+var CK=["I can list the 4 transformations in order", "I know round counts: 10/12/14", "I can apply ShiftRows by hand", "I can compute \u00b702 and \u00b703 in GF(2\u2078)", "I can read the S-box (X row, Y column)", "I can compute one key-expansion round"];
+var ckState={};try{ckState=JSON.parse(localStorage.getItem('aes-ck')||'{}')}catch(e){}
+var cl=$('#ckList');cl.innerHTML=CK.map(function(t,i){return '<label class="ck"><input type="checkbox" data-i="'+i+'"'+(ckState[i]?' checked':'')+'><span>'+t+'</span></label>'}).join('');
+cl.addEventListener('change',function(e){var i=e.target.dataset.i;ckState[i]=e.target.checked;try{localStorage.setItem('aes-ck',JSON.stringify(ckState))}catch(x){}});
+
+/* ---------- go ---------- */
+show(current());
+})();
+</script>
+
+</body></html>
+</script>
+</body></html>
