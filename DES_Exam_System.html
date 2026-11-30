@@ -1,0 +1,494 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>DES Exam System</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: sticky slim header + pill tabs; one reading column (max 940px); cards by role only (callouts, MCQ, tools). */
+:root{
+  --bg:#f3f5f7; --surface:#ffffff; --surface2:#eaeef2; --ink:#161b22; --muted:#56606d; --line:#d9dfe6;
+  --accent:#0a6c74; --accent-soft:#d6eef0; --accent-ink:#ffffff;
+  --hl:#ffe58a; --good:#13733a; --good-soft:#dcf2e3; --bad:#b3261e; --bad-soft:#fbe1df;
+  --warn:#8f5400; --warn-soft:#fcebc9; --info:#2748b5; --info-soft:#e1e8fb;
+  --shadow:0 1px 2px rgba(15,25,40,.06),0 8px 24px rgba(15,25,40,.05);
+  --f-body:'Cairo',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-head:'Space Grotesk','Cairo',system-ui,sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0d1117; --surface:#151b23; --surface2:#1e2630; --ink:#e6eaef; --muted:#9aa6b5; --line:#2a333f;
+    --accent:#4fd8e0; --accent-soft:#11373b; --accent-ink:#04282b;
+    --hl:#6b5a12; --good:#5fe08c; --good-soft:#12301f; --bad:#ff8f86; --bad-soft:#3b1815;
+    --warn:#f6bd55; --warn-soft:#3a2a0c; --info:#9bb6ff; --info-soft:#1a2644;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0d1117; --surface:#151b23; --surface2:#1e2630; --ink:#e6eaef; --muted:#9aa6b5; --line:#2a333f;
+  --accent:#4fd8e0; --accent-soft:#11373b; --accent-ink:#04282b;
+  --hl:#6b5a12; --good:#5fe08c; --good-soft:#12301f; --bad:#ff8f86; --bad-soft:#3b1815;
+  --warn:#f6bd55; --warn-soft:#3a2a0c; --info:#9bb6ff; --info-soft:#1a2644;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.75 var(--f-body);overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+.wrap{max-width:940px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible,.fc:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:10px}
+.brand h1{margin:0;font:700 1.15rem/1.2 var(--f-head);letter-spacing:-.01em}
+.brand p{margin:0;font-size:.78rem;color:var(--muted);line-height:1.3}
+.actions{display:flex;gap:8px;flex-shrink:0}
+.ibtn{border:1px solid var(--line);background:var(--surface2);border-radius:999px;padding:6px 14px;font-size:.82rem;font-weight:600}
+.ibtn:hover{border-color:var(--accent)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-block:8px 10px;scrollbar-width:thin}
+.tab{flex:0 0 auto;border:1px solid transparent;background:transparent;border-radius:999px;padding:6px 16px;font-weight:600;font-size:.9rem;color:var(--muted);white-space:nowrap;transition:background .2s,color .2s}
+.tab:hover{color:var(--ink);background:var(--surface2)}
+.tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink)}
+
+main{padding-block:22px 80px}
+.panel{animation:rise .35s ease both}
+@keyframes rise{from{opacity:.001;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.panel{animation:none}*{transition:none!important;scroll-behavior:auto!important}}
+
+h2.ph{font:700 1.6rem/1.25 var(--f-head);letter-spacing:-.015em;margin:4px 0 6px;text-wrap:balance}
+p.lede{color:var(--muted);margin:0 0 22px;max-width:65ch}
+h3{font:700 1.15rem/1.35 var(--f-head);margin:0}
+h4{font:700 .95rem/1.4 var(--f-head);margin:18px 0 6px;color:var(--accent)}
+p{margin:.55em 0}
+ul,ol{margin:.5em 0;padding-inline-start:1.4em}
+li{margin:.25em 0}
+mark{background:var(--hl);color:inherit;padding:0 .25em;border-radius:4px}
+b,strong{font-weight:700}
+code,.mono{font-family:var(--f-mono);font-size:.88em;background:var(--surface2);padding:.1em .45em;border-radius:6px;direction:ltr;unicode-bidi:isolate}
+.en{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.ltr{direction:ltr;text-align:left}
+.rtl{direction:rtl;text-align:right}
+
+/* collapsible sections */
+details.sec{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin:0 0 14px;box-shadow:var(--shadow)}
+details.sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 16px;user-select:none}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary .num{flex:0 0 auto;min-width:2.1rem;height:2.1rem;border-radius:10px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font:700 .9rem var(--f-head)}
+details.sec>summary h3{flex:1;min-width:0;unicode-bidi:plaintext}
+details.sec>summary::after{content:"";flex:0 0 auto;width:9px;height:9px;border-inline-end:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(45deg);transition:transform .25s}
+details.sec[open]>summary::after{transform:rotate(-135deg)}
+details.sec[open]>summary{border-bottom:1px solid var(--line)}
+.body{padding:6px 18px 18px}
+.body>*:first-child{margin-top:12px}
+
+/* callouts */
+.box{border-radius:12px;padding:12px 16px;margin:14px 0;border:1px solid var(--line);background:var(--surface2)}
+.box .lbl{display:block;font:700 .72rem/1.2 var(--f-head);letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.box p:first-of-type{margin-top:0}.box p:last-child{margin-bottom:0}
+.def{background:var(--info-soft);border-color:transparent}.def .lbl{color:var(--info)}
+.def{direction:ltr;text-align:left;font-size:.98rem}
+.ana{background:var(--accent-soft);border-color:transparent}.ana .lbl{color:var(--accent)}
+.mem{background:var(--warn-soft);border-color:transparent}.mem .lbl{color:var(--warn)}
+.trap{background:var(--bad-soft);border-color:transparent}.trap .lbl{color:var(--bad)}
+.key{background:var(--good-soft);border-color:transparent}.key .lbl{color:var(--good)}
+.x{display:inline-block;font:700 .66rem/1 var(--f-head);letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:999px;background:var(--surface2);color:var(--muted);border:1px solid var(--line);vertical-align:middle;margin-inline:4px}
+
+/* tables */
+.tw{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:.93rem;line-height:1.55}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;text-align:start}
+th{background:var(--surface2);font:700 .8rem var(--f-head);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:700}
+
+/* grids / chips */
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.tile h4{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:.88rem;font-weight:600;direction:ltr}
+.chip.a{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;direction:ltr;margin:12px 0}
+.flow .chip{padding:6px 14px}
+.flow i{font-style:normal;color:var(--muted)}
+
+/* svg */
+.fig{margin:14px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:10px;overflow-x:auto;direction:ltr}
+.fig svg{display:block;width:100%;min-width:560px;height:auto}
+.fig figcaption{font-size:.82rem;color:var(--muted);text-align:center;margin-top:4px;unicode-bidi:plaintext}
+.sb{fill:var(--surface2);stroke:var(--accent);stroke-width:1.6}
+.sb2{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.6}
+.st{fill:var(--ink);font:700 14px var(--f-head)}
+.sm{fill:var(--muted);font:600 13px var(--f-body)}
+.sl{stroke:var(--ink);stroke-width:1.8;fill:none}
+.sd{stroke:var(--warn);stroke-width:1.8;stroke-dasharray:6 4;fill:none}
+.ah{fill:var(--ink)}.ah2{fill:var(--warn)}
+
+/* taxonomy */
+.tax{direction:ltr;text-align:center;margin:14px 0}
+.tax .root{display:inline-block;background:var(--ink);color:var(--bg);font:700 1rem var(--f-head);padding:8px 26px;border-radius:10px}
+.tax .cols{display:grid;grid-template-columns:2fr 1fr;gap:14px;margin-top:14px}
+.tax .col{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.tax .n1{display:block;font:700 1rem var(--f-head);color:var(--accent-ink);background:var(--accent);border-radius:8px;padding:6px;margin-bottom:10px}
+.tax .n1.as{background:var(--warn);color:var(--bg)}
+.tax .subs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tax .sub{background:var(--surface2);border-radius:10px;padding:8px;min-width:0}
+.tax .sub b{display:block;font:700 .85rem var(--f-head);margin-bottom:4px}
+.tax ul{list-style:none;margin:0;padding:0;text-align:left}
+.tax li{margin:2px 0;font-family:var(--f-mono);font-size:.85rem;padding:2px 8px;border-radius:6px;background:var(--surface)}
+.tax li.red{background:#d92d20;color:#fff;font-weight:700}
+.tax .rule{margin-top:10px;border:1px dashed var(--muted);border-radius:8px;padding:6px 8px;font-family:var(--f-mono);font-size:.82rem;text-align:left}
+@media (max-width:640px){.tax .cols,.tax .subs{grid-template-columns:1fr}}
+
+/* alphabet strip + tools */
+.strip{overflow-x:auto;direction:ltr;margin:10px 0}
+.strip .r{display:grid;grid-template-columns:repeat(26,minmax(24px,1fr));gap:2px;min-width:680px;margin-bottom:2px}
+.strip .c{font:700 .8rem var(--f-mono);text-align:center;padding:5px 0;border-radius:4px;background:var(--surface2)}
+.strip .r.p .c{background:var(--accent);color:var(--accent-ink)}
+.strip .c.on{outline:2px solid var(--warn);background:var(--hl);color:var(--ink)}
+.tool{background:var(--surface);border:1px solid var(--accent);border-radius:14px;padding:14px 16px;margin:16px 0;direction:ltr;text-align:left}
+.tool h4{margin-top:0}
+.tool label{display:block;font-size:.82rem;font-weight:700;color:var(--muted);margin:10px 0 4px}
+.tool input[type=text],.tool textarea{width:100%;font:500 1rem var(--f-mono);padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.tool input[type=range]{width:100%;accent-color:var(--accent)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;margin:6px 0}
+.seg button{border:0;background:transparent;padding:6px 16px;font-weight:600;font-size:.88rem}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.out{font:700 1.15rem var(--f-mono);background:var(--accent-soft);color:var(--ink);padding:10px 14px;border-radius:10px;min-height:2.6rem;overflow-wrap:anywhere;margin-top:6px}
+.rails{overflow-x:auto;margin-top:10px}
+.rails .g{display:grid;gap:3px;min-width:max-content}
+.rails .c{width:26px;height:30px;display:grid;place-items:center;font:700 .88rem var(--f-mono);border-radius:6px}
+.rails .t{background:var(--accent);color:var(--accent-ink)}.rails .b{background:var(--warn);color:var(--bg)}.rails .e{background:transparent}
+
+/* mcq */
+.score{z-index:5;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:14px;box-shadow:var(--shadow)}
+.score .row{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between;font-weight:700;font-size:.92rem}
+.pbar{height:7px;background:var(--surface2);border-radius:99px;margin-top:8px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--accent);transition:width .4s}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;align-items:center;direction:ltr}
+.fb{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 14px;font-weight:600;font-size:.86rem}
+.fb[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;direction:ltr;text-align:left;animation:rise .3s ease both}
+.q.still{animation:none}
+.q .qh{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.q .qn{font:700 .85rem var(--f-head);color:var(--muted)}
+.lv{font:700 .68rem/1 var(--f-head);text-transform:uppercase;letter-spacing:.07em;padding:4px 8px;border-radius:999px}
+.lv.easy{background:var(--good-soft);color:var(--good)}.lv.medium{background:var(--info-soft);color:var(--info)}
+.lv.hard{background:var(--warn-soft);color:var(--warn)}.lv.tricky{background:var(--bad-soft);color:var(--bad)}
+.q .qt{font-weight:600;margin:0 0 10px}
+.opt{display:flex;gap:10px;width:100%;text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 12px;margin:6px 0;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt .l{flex:0 0 auto;font:700 .85rem var(--f-mono);color:var(--muted);padding-top:2px}
+.opt:disabled{cursor:default}
+.opt.ok{border-color:var(--good);background:var(--good-soft)}
+.opt.no{border-color:var(--bad);background:var(--bad-soft)}
+.q .ex{margin-top:10px;direction:rtl;text-align:right;display:none}
+.q.done .ex.show{display:block;animation:rise .25s ease both}
+.q .ln{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.sm-btn{border:1px solid var(--line);background:var(--surface2);border-radius:8px;padding:3px 12px;font-size:.82rem;font-weight:600}
+
+@media (min-width:700px){.score{position:sticky;top:calc(env(safe-area-inset-top,0px) + 124px)}}
+@media (max-width:520px){.brand p{display:none}.brand h1{font-size:1rem}.ibtn{padding:5px 11px;font-size:.78rem}.bar{padding-block:8px}.tabs{padding-block:4px 8px}h2.ph{font-size:1.35rem}.body{padding-inline:14px}}
+
+/* RSA lab + S-Box */
+.lab{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));margin:6px 0 10px}
+.lab input[type=number]{width:100%;font:500 1rem var(--f-mono);padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.steps{margin:10px 0 0;padding:0;list-style:none;direction:ltr;text-align:left}
+.steps li{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px dashed var(--line);margin:0;font-size:.95rem}
+.steps li:last-child{border-bottom:0}
+.steps .k{flex:0 0 92px;font:700 .74rem var(--f-head);letter-spacing:.02em;text-transform:none;color:var(--muted)}
+.steps .v{font-family:var(--f-mono);font-size:.9rem;min-width:0;overflow-wrap:anywhere}
+.steps .v b{background:var(--hl);padding:0 .25em;border-radius:4px}
+.steps .bad{color:var(--bad);font-weight:700}
+.sbx{overflow-x:auto;direction:ltr;margin:10px 0}
+.sbx table{min-width:600px;font:600 .82rem var(--f-mono);text-align:center;border-collapse:separate;border-spacing:2px}
+.sbx th{padding:5px 0;background:var(--surface2);color:var(--muted);font:700 .78rem var(--f-mono);text-transform:none;letter-spacing:0;border-radius:4px;border:0}
+.sbx td{padding:5px 0;background:var(--surface2);border:0;border-radius:4px;font-weight:600;cursor:pointer}
+.sbx td:first-child{font-weight:600}
+.sbx td.rw{background:var(--accent-soft)}
+.sbx td.sel{background:var(--accent);color:var(--accent-ink);outline:2px solid var(--warn)}
+.sbx th.on{background:var(--accent);color:var(--accent-ink)}
+/* written + flashcards + misc */
+details.wq{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;direction:ltr;text-align:left}
+details.wq>summary{cursor:pointer;list-style:none;padding:12px 14px;font-weight:600;display:flex;gap:10px;align-items:flex-start}
+details.wq>summary::-webkit-details-marker{display:none}
+details.wq>summary .mk{flex:0 0 auto;font:700 .72rem var(--f-head);background:var(--accent-soft);color:var(--accent);padding:3px 9px;border-radius:999px;white-space:nowrap}
+details.wq>summary .t{flex:1;min-width:0}
+details.wq[open]>summary{border-bottom:1px solid var(--line)}
+.ans{padding:4px 16px 14px}
+.ans h5{font:700 .8rem var(--f-head);letter-spacing:.06em;text-transform:uppercase;color:var(--good);margin:14px 0 4px}
+.ans pre{white-space:pre;overflow-x:auto;background:var(--surface2);padding:10px 12px;border-radius:10px;font:500 .85rem/1.5 var(--f-mono);margin:8px 0}
+.fcw{perspective:1000px;margin:14px 0}
+.fc{position:relative;min-height:250px;cursor:pointer;transform-style:preserve-3d;transition:transform .5s;border-radius:16px}
+.fc.flip{transform:rotateY(180deg)}
+.fc .face{position:absolute;inset:0;overflow:auto;backface-visibility:hidden;border-radius:16px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px;box-shadow:var(--shadow)}
+.fc .back{transform:rotateY(180deg);background:var(--accent-soft)}
+.fc .face small{position:absolute;top:10px;inset-inline-start:14px;font:700 .7rem var(--f-head);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.fc .face div{font-weight:600;font-size:1.05rem;overflow-wrap:anywhere}
+.fcn{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;direction:ltr}
+.sheet{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));direction:ltr;text-align:left}
+.sheet .tile{box-shadow:var(--shadow)}
+.sheet .tile h4{margin:0 0 6px}
+.sheet ul{padding-inline-start:1.1em;margin:.3em 0}
+.sheet li{margin:.15em 0;font-size:.93rem;line-height:1.55}
+.ck{display:flex;gap:10px;align-items:flex-start;margin:6px 0;direction:ltr;text-align:left}
+.ck input{margin-top:6px;width:18px;height:18px;accent-color:var(--accent);flex:0 0 auto}
+.ck input:checked+span{color:var(--muted);text-decoration:line-through}
+.hide-x .x{display:none}
+</style>
+<div class="top">
+  <div class="wrap">
+    <div class="bar">
+      <div class="brand"><h1>Data Encryption Standard (DES)</h1><p>Exam Preparation System &middot; all 6 slides + extras</p></div>
+      <div class="actions">
+        <button class="ibtn" id="expandAll" type="button">Expand all</button>
+        <button class="ibtn" id="themeBtn" type="button" aria-label="Toggle dark or light mode">Dark</button>
+      </div>
+    </div>
+    <div class="tabs" role="tablist" aria-label="Sections">
+      <button class="tab" role="tab" data-tab="explain" id="t-explain">1 · Explanation</button>
+      <button class="tab" role="tab" data-tab="summary" id="t-summary">2 · Summary</button>
+      <button class="tab" role="tab" data-tab="memory" id="t-memory">3 · Memory</button>
+      <button class="tab" role="tab" data-tab="mcq" id="t-mcq">4 · MCQs</button>
+      <button class="tab" role="tab" data-tab="written" id="t-written">5 · Written</button>
+      <button class="tab" role="tab" data-tab="revision" id="t-revision">6 · Revision</button>
+    </div>
+  </div>
+</div>
+<main class="wrap">
+<section class="panel" id="p-explain" hidden>
+<h2 class="ph">Phase 1 · Deep Understanding</h2>
+<p class="lede" dir="rtl">كل slide في ملف DES (6 slides) متغطي. أي حاجة من برّه الـ slides عليها علامة <span class="x">extra</span>. </p>
+<div dir="rtl"><details class="sec" open><summary><span class="num">1</span><h3>What is DES?  <span class="en" style="font-weight:600;color:var(--muted)">(Slides 1–2)</span></h3></summary><div class="body"><div class="box def"><span class="lbl">Slide wording</span><p>The <b>Data Encryption Standard (DES)</b> is a <mark>symmetric-key block cipher</mark> published by the <mark>National Institute of Standards and Technology (NIST)</mark>.</p></div><p dir="rtl"><b>symmetric-key</b> يعني <mark>مفتاح واحد بس</mark> بيشفّر وبيفك (عكس RSA اللي فيه public وprivate). و<b>block cipher</b> يعني بيشفّر الرسالة <mark>على شكل blocks</mark> ثابتة الحجم، مش bit ورا bit.</p><div class="box ana"><span class="lbl">تشبيه</span><p dir="rtl">DES زي <b>قفل بمفتاح واحد</b>: نفس المفتاح اللي قفل الصندوق هو اللي بيفتحه. ولازم أنت والطرف التاني تكونوا اتفقتوا على المفتاح قبل كده.</p></div><div class="tw"><table dir="ltr"><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody><tr><td>Symmetric-key</td><td>نفس المفتاح للتشفير وفك التشفير</td></tr><tr><td>Block cipher</td><td>بيشتغل على block كامل مرة واحدة</td></tr><tr><td>NIST</td><td>الجهة اللي نشرت DES</td></tr></tbody></table></div></div></details>
+<details class="sec"><summary><span class="num">2</span><h3>History of DES  <span class="en" style="font-weight:600;color:var(--muted)">(Slide 2)</span></h3></summary><div class="body"><div class="flow"><span class="chip a">1973: NIST request for proposals</span><i>→</i><span class="chip">IBM proposal (modified Lucifer)</span><i>→</i><span class="chip">Accepted as DES</span><i>→</i><span class="chip">March 1975: Federal Register (draft FIPS)</span></div><ol dir="rtl"><li>سنة <b>1973</b> NIST نشرت <mark>request for proposals</mark> لـ <b>national symmetric-key cryptosystem</b>.</li><li>جه اقتراح من <b>IBM</b>، وهو <mark>تعديل على مشروع اسمه Lucifer</mark>.</li><li>الاقتراح ده اتقبل واتسمى <b>DES</b>.</li><li>في <b>March 1975</b> اتنشر في <b>Federal Register</b> كـ <mark>draft</mark> من <b>FIPS</b> (Federal Information Processing Standard).</li></ol><div class="box trap"><span class="lbl">فخ</span><p dir="rtl">اللي <b>نشر</b> DES هو <b>NIST</b>، واللي <b>قدّم الاقتراح</b> هو <b>IBM</b>. وسنة 1975 كانت <b>draft</b> بس، مش نسخة نهائية.</p></div></div></details>
+<details class="sec"><summary><span class="num">3</span><h3>The Big Picture: 5 Steps  <span class="en" style="font-weight:600;color:var(--muted)">(Slides 3–6)</span></h3></summary><div class="body"><div class="flow"><span class="chip a">1 Initial Permutation (IP)</span><i>→</i><span class="chip">2 Divide into L, R</span><i>→</i><span class="chip">3 Find L1, R1</span><i>→</i><span class="chip">4 Concatenate R1+L1</span><i>→</i><span class="chip">5 Final Permutation inv(IP)</span></div><p dir="rtl">الـ slides بتحل <b>مثال واحد</b> بأرقام ثابتة عشان تفهم الخطوات: <code>M = 11011001</code> و <code>k1 = 10100010</code>. الرسالة 8 bits والمفتاح 8 bits.</p><div class="box mem"><span class="lbl">Memory trigger</span><p dir="ltr" class="mono" style="display:block;background:none;padding:0">IP → Split → Round (E ⊕ k1, S-Box) → R1+L1 → inv(IP)</p></div><p dir="rtl"><span class="x">extra</span> الـ DES الحقيقي بيشتغل على <b>64-bit blocks</b> وبـ <b>16 rounds</b>. المثال في الـ slides <mark>round واحد بس</mark> وبأرقام صغيرة للتوضيح (شوف Section 9).</p></div></details>
+<details class="sec"><summary><span class="num">4</span><h3>Step 1: Initial Permutation (IP)  <span class="en" style="font-weight:600;color:var(--muted)">(Slide 3)</span></h3></summary><div class="body"><p>Given: <code>M = 11011001</code>, <code>k1 = 10100010</code>, <code>IP: 2 6 3 1 4 8 5 7</code></p><p dir="rtl">الـ IP <b>بيرتّب مواقع الـ bits</b> من جديد: الخانة الأولى في الناتج = bit رقم <b>2</b> من M، والتانية = bit رقم <b>6</b>، وهكذا.</p><div class="tw"><table dir="ltr"><thead><tr><th>Position in IP</th><th>2</th><th>6</th><th>3</th><th>1</th><th>4</th><th>8</th><th>5</th><th>7</th></tr></thead><tbody><tr><td>Bit taken from M</td><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td><td>0</td></tr></tbody></table></div><p>M bits: <code>b1..b8 = 1 1 0 1 1 0 0 1</code> → <mark>Mp = 10011110</mark></p><div class="box trap"><span class="lbl">Typo في الـ slide</span><p dir="rtl">الـ slide كاتبة <code>Mp = 100111110</code> (9 أرقام) لكن الصح <b>8 bits: 10011110</b>. وكمان بقية الـ slide بتكمل بـ L0=1001, R0=1110 اللي بتطلع من 10011110.</p></div></div></details>
+<details class="sec"><summary><span class="num">5</span><h3>Step 2: Divide Message into L, R  <span class="en" style="font-weight:600;color:var(--muted)">(Slide 3)</span></h3></summary><div class="body"><p dir="rtl">نقسم Mp نصين متساويين (4 + 4):</p><p><code>Mp = 1001 | 1110</code> → <mark>L0 = 1001, R0 = 1110</mark></p></div></details>
+<details class="sec"><summary><span class="num">6</span><h3>Step 3: Find L1, R1  <span class="en" style="font-weight:600;color:var(--muted)">(Slide 4)</span></h3></summary><div class="body"><ol dir="rtl"><li><b>L1 = R0</b> → <code>L1 = 1110</code></li><li><b>Expansion E</b> على R0 بالترتيب <code>4 1 2 3 2 3 4 1</code>: R0 = 1110 يعني r1=1, r2=1, r3=1, r4=0 → <code>E(R0) = 01111101</code> (بقت 8 bits عشان تتساوى مع المفتاح).</li><li><b>F(R0,k1) = E(R0) ⊕ k1</b>: <code>01111101 ⊕ 10100010 = 11011111</code></li><li><b>S-Box</b>: الـ 8 bits بتتحول لـ 4 bits → <code>1111</code> (الـ slide بتدّي الناتج 1111 من غير جدول الـ S-Box).</li><li><b>R1</b> بالصيغة اللي في الـ slide: <code>R1 = L0 ⊕ F(R0,k1) ⊕ R0 = 1001 ⊕ 1111 ⊕ 1110</code> = <code>0110 ⊕ 1110</code> = <mark>1000</mark></li></ol><div class="tw"><table dir="ltr"><thead><tr><th>Item</th><th>Value</th></tr></thead><tbody><tr><td>L1 = R0</td><td>1110</td></tr><tr><td>E(R0)</td><td>01111101</td></tr><tr><td>E(R0) ⊕ k1</td><td>11011111</td></tr><tr><td>After S-Box</td><td>1111</td></tr><tr><td>R1 (slide)</td><td>1000</td></tr></tbody></table></div><div class="box trap"><span class="lbl">انتبه للصيغة</span><p dir="rtl">الـ slide بتكتب <b>R1 = f(L0 xor f(R0,k1) xor R0)</b> وبتحسبها بـ XOR تلاتة: L0 و F و R0 = <b>1000</b>. الـ DES القياسي بيستخدم <b>R1 = L0 ⊕ F(R0,k1)</b> بس (= 0110 هنا). في الامتحان <b>ماشي على صيغة الـ slide</b> وإنت بتحل بنفس أرقامها، لكن خد بالك من الفرق.</p></div></div></details>
+<details class="sec"><summary><span class="num">7</span><h3>Step 4: Concatenate R1 + L1  <span class="en" style="font-weight:600;color:var(--muted)">(Slides 5–6)</span></h3></summary><div class="body"><p><code>R1 = 1000</code>, <code>L1 = 1110</code> → <mark>M = 1000 1110 = 10001110</mark></p><p dir="rtl">الترتيب <b>R1 الأول وبعدين L1</b> (مش L1 + R1). ده الـ swap اللي بيحصل في آخر الـ round.</p></div></details>
+<details class="sec"><summary><span class="num">8</span><h3>Step 5: Final Permutation (inverse IP)  <span class="en" style="font-weight:600;color:var(--muted)">(Slides 5–6)</span></h3></summary><div class="body"><p><code>inv(IP) = inv(2 6 3 1 4 8 5 7) = 4 1 3 5 7 2 8 6</code></p><p dir="rtl">إزاي نطلع الـ inverse: لو الـ IP حاطّ bit رقم <b>2</b> في الخانة <b>1</b>، يبقى في الـ inverse الخانة <b>2</b> ترجّع من الخانة <b>1</b>… يعني بنقلب (position ↔ value).</p><div class="tw"><table dir="ltr"><thead><tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th></tr></thead><tbody><tr><td>IP</td><td>2</td><td>6</td><td>3</td><td>1</td><td>4</td><td>8</td><td>5</td><td>7</td></tr><tr><td>inv(IP)</td><td>4</td><td>1</td><td>3</td><td>5</td><td>7</td><td>2</td><td>8</td><td>6</td></tr></tbody></table></div><p>On <code>10001110</code> → take bits (4,1,3,5,7,2,8,6) = 0,1,0,1,1,0,0,1 → <mark>Msg = 01011001</mark></p><div class="box key"><span class="lbl">Result</span><p><b>Cipher text = 01011001</b> (من plaintext 11011001).</p></div></div></details>
+<details class="sec"><summary><span class="num">9</span><h3>Black-Box View + Beyond the Slides  <span class="en" style="font-weight:600;color:var(--muted)">(Slide 6 + extra)</span></h3></summary><div class="body"><div class="fig"><svg viewBox="0 0 620 130" role="img" aria-label="DES black box"><defs><marker id="dm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="ah"/></marker></defs><text class="st" x="60" y="70" text-anchor="middle">M = 11011001</text><path class="sl" d="M120 65H210" marker-end="url(#dm)"/><rect class="sb" x="210" y="30" width="200" height="70" rx="12"/><text class="st" x="310" y="62" text-anchor="middle">CIPHER (DES)</text><text class="sm" x="310" y="82" text-anchor="middle">k1 = 10100010</text><path class="sl" d="M410 65H500" marker-end="url(#dm)"/><text class="st" x="560" y="70" text-anchor="middle">01011001</text></svg><figcaption>Slide 6: input + key → cipher → output</figcaption></div><h4><span class="x">extra</span> Real DES facts (مش في الـ slides)</h4><div class="tw"><table dir="ltr"><thead><tr><th>Property</th><th>Standard DES</th><th>Slide example</th></tr></thead><tbody><tr><td>Block size</td><td>64 bits</td><td>8 bits</td></tr><tr><td>Key</td><td>56 effective bits (64 with 8 parity bits)</td><td>8 bits (k1)</td></tr><tr><td>Rounds</td><td>16 (Feistel structure)</td><td>1 round</td></tr><tr><td>Round key</td><td>48-bit subkey</td><td>k1 (8 bits)</td></tr><tr><td>Expansion E</td><td>32 → 48 bits</td><td>4 → 8 bits</td></tr><tr><td>S-Boxes</td><td>8 S-Boxes, 6 → 4 bits each</td><td>one step, 8 → 4 bits</td></tr><tr><td>Weakness</td><td>Short key → brute force; replaced by 3DES / AES</td><td>—</td></tr></tbody></table></div><p dir="rtl">الفكرة الأساسية واحدة: <b>IP → Feistel rounds (expand, XOR key, S-Box, XOR مع L) → swap → inv(IP)</b>.</p></div></details>
+<details class="sec"><summary><span class="num">10</span><h3>Interactive DES Lab  <span class="en" style="font-weight:600;color:var(--muted)">(interactive)</span></h3></summary><div class="body"><div class="tool"><h4>Mini-DES (slide version): 1 round</h4>
+<div class="presets" id="dPre"><button type="button" class="fb" data-i="0">Slide example</button><button type="button" class="fb" data-i="1">Practice (L3)</button></div>
+<div class="lab"><div><label for="dM">M (8 bits)</label><input type="text" id="dM" value="11011001" maxlength="8" inputmode="numeric"></div><div><label for="dK">k1 (8 bits)</label><input type="text" id="dK" value="10100010" maxlength="8" inputmode="numeric"></div><div><label for="dF">S-Box output (4 bits)</label><input type="text" id="dF" value="1111" maxlength="4" inputmode="numeric"></div></div>
+<div class="seg" role="group" aria-label="R1 formula"><button type="button" id="dSl" aria-pressed="true">R1 = L0 ⊕ F ⊕ R0 (slide)</button><button type="button" id="dSt" aria-pressed="false">R1 = L0 ⊕ F (standard)</button></div>
+<p class="sm" style="color:var(--muted);font-size:.82rem">الـ S-Box table مش في الـ slides، فناتجها (4 bits) بتدخله بنفسك. الافتراضي 1111 من الـ slide.</p>
+<ul class="steps" id="dSteps"></ul></div></div></details>
+</div></section>
+<section class="panel" id="p-summary" hidden>
+<h2 class="ph">Phase 2 · Smart Summary</h2>
+<p class="lede" dir="rtl">الملخص عالي الأهمية، مرتب من الفكرة الرئيسية للتفاصيل.</p>
+<div dir="rtl"><details class="sec" open><summary><span class="num">1</span><h3>DES = الفكرة <span class="en" style="font-weight:600;color:var(--muted)">(Slides 1–2)</span></h3></summary><div class="body"><ul><li><b>DES</b> = Data Encryption Standard</li><li><b>Symmetric-key block cipher</b>: مفتاح واحد، blocks</li><li>Published by <b>NIST</b></li></ul><div class="box mem"><span class="lbl">Trigger</span><p>S-ymmetric = Same key · DES = Data Encryption Standard</p></div></div></details>
+<details class="sec"><summary><span class="num">2</span><h3>History <span class="en" style="font-weight:600;color:var(--muted)">(Slide 2)</span></h3></summary><div class="body"><ul><li><b>1973</b>: NIST request for proposals (national symmetric-key cryptosystem)</li><li><b>IBM</b> proposal = modified <b>Lucifer</b></li><li>Accepted as DES</li><li><b>March 1975</b>: Federal Register, <b>draft FIPS</b></li></ul></div></details>
+<details class="sec"><summary><span class="num">3</span><h3>The 5 Steps <span class="en" style="font-weight:600;color:var(--muted)">(Slides 3–6)</span></h3></summary><div class="body"><ol><li><b>IP</b> (initial permutation): 2 6 3 1 4 8 5 7 → Mp</li><li><b>Divide</b> into L0, R0</li><li><b>L1 = R0</b>, <b>R1</b> = L0 ⊕ F(R0,k1) ⊕ R0 (slide)<ul><li>E: 4 1 2 3 2 3 4 1</li><li>F = E(R0) ⊕ k1 → S-Box → 4 bits</li></ul></li><li><b>Concatenate R1 + L1</b></li><li><b>inv(IP)</b>: 4 1 3 5 7 2 8 6</li></ol></div></details>
+<details class="sec"><summary><span class="num">4</span><h3>Numbers (slide example) <span class="en" style="font-weight:600;color:var(--muted)">(Slides 3–6)</span></h3></summary><div class="body"><ul><li>M = <b>11011001</b>, k1 = <b>10100010</b></li><li>Mp = <b>10011110</b> · L0 = <b>1001</b>, R0 = <b>1110</b></li><li>E(R0) = <b>01111101</b> · ⊕k1 = <b>11011111</b> · S-Box = <b>1111</b></li><li>L1 = <b>1110</b>, R1 = <b>1000</b> · R1+L1 = <b>10001110</b></li><li>Cipher = <b>01011001</b></li></ul></div></details>
+<details class="sec"><summary><span class="num">5</span><h3>Beyond the slides <span class="x">extra</span> <span class="en" style="font-weight:600;color:var(--muted)">(extra)</span></h3></summary><div class="body"><ul><li>64-bit block · 56-bit effective key · 16 rounds · Feistel</li><li>48-bit subkeys · 8 S-Boxes (6→4)</li><li>Brute-force weakness → 3DES → AES</li></ul></div></details>
+</div></section>
+<section class="panel" id="p-memory" hidden>
+<h2 class="ph">Phase 3 · Memory Optimization</h2>
+<p class="lede" dir="rtl">Chunking وmnemonics وجداول مقارنة وفخاخ وجدول مراجعة وflashcards.</p>
+<div dir="rtl"><details class="sec" open><summary><span class="num">1</span><h3>Chunking · 4 chunks</h3></summary><div class="body"><div class="grid"><div class="tile"><h4>1 · What</h4><p>Symmetric block cipher, NIST, IBM/Lucifer, 1973 → 1975</p></div><div class="tile"><h4>2 · Permutations</h4><p>IP = <b>26 31 48 57</b><br>inv(IP) = <b>41 35 72 86</b></p></div><div class="tile"><h4>3 · Round</h4><p>L1 = R0 · E = <b>4123 2341</b> · ⊕k1 · S-Box · ⊕L0 (⊕R0)</p></div><div class="tile"><h4>4 · Numbers</h4><p>Mp 10011110 · F 1111 · R1 1000 · C 01011001</p></div></div></div></details>
+<details class="sec"><summary><span class="num">2</span><h3>Mnemonics</h3></summary><div class="body"><div class="box mem"><span class="lbl">Order of steps</span><p>"<b>I</b>ce <b>S</b>plits <b>R</b>eally <b>C</b>old <b>I</b>ron" = <b>I</b>P → <b>S</b>plit → <b>R</b>ound → <b>C</b>oncat → <b>I</b>nverse IP</p></div><div class="box mem"><span class="lbl">Round function</span><p><b>E-X-S</b>: <b>E</b>xpand, <b>X</b>OR key, <b>S</b>-Box</p></div><div class="box mem"><span class="lbl">Inverse check</span><p dir="rtl">IP[i] = j ⇒ inv[j] = i. جرّب: IP[1]=2 ⇒ inv[2]=1 ✓</p></div></div></details>
+<details class="sec"><summary><span class="num">3</span><h3>Comparison Tables</h3></summary><div class="body"><div class="tw"><table dir="ltr"><thead><tr><th></th><th>DES</th><th>RSA</th></tr></thead><tbody><tr><td>Type</td><td>Symmetric</td><td>Asymmetric</td></tr><tr><td>Keys</td><td>One shared key</td><td>Public + private</td></tr><tr><td>Works on</td><td>Blocks (bit permutations, S-Box)</td><td>Numbers (mod n)</td></tr><tr><td>Speed</td><td>Fast</td><td>Slow</td></tr></tbody></table></div><div class="tw"><table dir="ltr"><thead><tr><th></th><th>IP</th><th>inv(IP)</th></tr></thead><tbody><tr><td>Slide</td><td>2 6 3 1 4 8 5 7</td><td>4 1 3 5 7 2 8 6</td></tr><tr><td>Used at</td><td>Step 1 (start)</td><td>Step 5 (end)</td></tr><tr><td>Effect</td><td>Scrambles bits</td><td>Undoes the scramble</td></tr></tbody></table></div><div class="tw"><table dir="ltr"><thead><tr><th></th><th>Slide formula</th><th>Standard DES</th></tr></thead><tbody><tr><td>R1</td><td>L0 ⊕ F(R0,k1) ⊕ R0</td><td>L0 ⊕ F(R0,k1)</td></tr><tr><td>Example R1</td><td>1000</td><td>0110</td></tr></tbody></table></div></div></details>
+<details class="sec"><summary><span class="num">4</span><h3>Common Mistakes & Traps</h3></summary><div class="body"><div class="box trap"><span class="lbl">فخاخ</span><ul dir="rtl"><li>الـ <b>E</b> بتوسّع (4→8)، والـ <b>S-Box</b> بتصغّر (8→4). متخلطش.</li><li><b>R1 + L1</b> بالترتيب ده، مش L1 + R1.</li><li>الـ <b>inv(IP)</b> مش الـ IP معكوسة بالترتيب. هو inverse بمعنى (position ↔ value).</li><li>الـ <b>k1</b> بيدخل في F بس، مش على M.</li><li>الـ slide بتكتب <code>Mp = 100111110</code> بالغلط: الصح 8 bits.</li><li>مثال الـ slide ≠ DES الحقيقي (64 bit / 16 rounds).</li></ul></div></div></details>
+<details class="sec"><summary><span class="num">5</span><h3>Spaced Repetition · جدول المراجعة</h3></summary><div class="body"><div class="tw"><table dir="ltr"><thead><tr><th>When</th><th>What to review</th></tr></thead><tbody><tr><td>Today</td><td>Explanation + أول 10 flashcards</td></tr><tr><td>+1 day</td><td>حل المثال من غير ما تبص + MCQs</td></tr><tr><td>+3 days</td><td>Traps + Written S1–S6</td></tr><tr><td>+7 days</td><td>Long questions L1–L3 + Lab</td></tr><tr><td>Night before</td><td>Revision sheet + checklist</td></tr></tbody></table></div></div></details>
+<details class="sec"><summary><span class="num">6</span><h3>Flashcards</h3></summary><div class="body"><p>اضغط على الكارت عشان يتقلب. استخدم "Mark Hard" للكروت اللي غلطت فيها.</p><div class="fcn" style="justify-content:space-between;margin-bottom:4px"><span id="fcCount" class="sm-btn" style="border:0;background:none"></span><span><button class="sm-btn" id="fcFilter" type="button" aria-pressed="false">Show only Hard</button></span></div><div class="fcw"><div class="fc" id="fc" tabindex="0" role="button" aria-label="Flashcard, press to flip"><div class="face front" dir="auto"><small>Question</small><div id="fcQ"></div></div><div class="face back" dir="auto"><small>Answer</small><div id="fcA"></div></div></div></div><div class="fcn"><button class="fb" id="fcPrev" type="button">Prev</button><button class="fb" id="fcHard" type="button" aria-pressed="false">Mark Hard</button><button class="fb" id="fcShuf" type="button">Shuffle</button><button class="fb" id="fcNext" type="button">Next</button></div></div></details>
+</div></section>
+<section class="panel" id="p-mcq" hidden>
+<h2 class="ph">Phase 4 · MCQs <span class="x" style="font-size:.7rem">33 questions</span></h2>
+<p class="lede" dir="rtl">اضغط على اختيار عشان تشوف الإجابة والتفسير. الاختيارات بتتخلط كل مرة. <span class="x">beyond slides</span> معناها السؤال من خارج الـ slides.</p>
+<div class="score" id="score"><div class="row"><span id="sAns">Answered 0 / 33</span><span id="sOk">Correct 0</span><span id="sAcc">Accuracy –</span></div><div class="pbar"><i id="sBar"></i></div></div>
+<div class="ctrls" role="group" aria-label="Filters">
+<button class="fb" data-lv="all" aria-pressed="true">All</button><button class="fb" data-lv="easy" aria-pressed="false">Easy</button><button class="fb" data-lv="medium" aria-pressed="false">Medium</button><button class="fb" data-lv="hard" aria-pressed="false">Hard</button><button class="fb" data-lv="tricky" aria-pressed="false">Tricky</button>
+<span style="flex:1"></span><button class="fb" id="mShuf" type="button">Shuffle</button><button class="fb" id="mReveal" type="button" aria-pressed="false">Show all answers</button><button class="fb" id="mReset" type="button">Reset</button></div>
+<div id="mList"></div>
+<div class="box key" id="mDone" hidden dir="rtl"><span class="lbl">Result</span><p id="mDoneTxt"></p></div>
+</section>
+<section class="panel" id="p-written" hidden>
+<h2 class="ph">Phase 4 · Written Questions</h2>
+<p class="lede" dir="rtl">اكتب إجابتك الأول على ورقة، وبعدين افتح الـ model answer وقارن.</p>
+<h3 style="margin:18px 0 10px">Short-answer questions</h3><details class="wq"><summary><span class="mk">2 marks</span><span class="t">S1. What is DES?</span></summary><div class="ans"><h5>Model answer</h5><p>The <b>Data Encryption Standard (DES)</b> is a <b>symmetric-key block cipher</b> published by the <b>National Institute of Standards and Technology (NIST)</b>. The same secret key is used for encryption and decryption, and data is processed in blocks.</p></div></details>
+<details class="wq"><summary><span class="mk">3 marks</span><span class="t">S2. Briefly describe the history of DES.</span></summary><div class="ans"><h5>Model answer</h5><p>In <b>1973</b> NIST published a <b>request for proposals</b> for a national symmetric-key cryptosystem. A proposal from <b>IBM</b>, a modification of a project called <b>Lucifer</b>, was accepted as DES. DES was published in the Federal Register in <b>March 1975</b> as a <b>draft</b> of the <b>Federal Information Processing Standard (FIPS)</b>.</p></div></details>
+<details class="wq"><summary><span class="mk">4 marks</span><span class="t">S3. List the steps used to encrypt a message in the slides.</span></summary><div class="ans"><h5>Model answer</h5><ol><li><b>Initial permutation (IP)</b> of the message → Mp.</li><li><b>Divide</b> Mp into L0 and R0.</li><li><b>Find L1, R1</b>: L1 = R0; R1 = L0 ⊕ F(R0,k1) ⊕ R0, where F(R0,k1) = E(R0) ⊕ k1 followed by the S-Box.</li><li><b>Concatenate</b> R1 + L1.</li><li><b>Final permutation</b> inv(IP) → ciphertext.</li></ol></div></details>
+<details class="wq"><summary><span class="mk">3 marks</span><span class="t">S4. What is the expansion array and what does it do? Apply it to R0 = 1110.</span></summary><div class="ans"><h5>Model answer</h5><p>The expansion array <b>4 1 2 3 2 3 4 1</b> expands the 4-bit R0 into <b>8 bits</b> by picking bits in that order (some are repeated) so it can be XORed with the 8-bit key.</p><pre>R0 = 1110 → r1=1, r2=1, r3=1, r4=0
+E(R0) = r4 r1 r2 r3 r2 r3 r4 r1 = 0 1 1 1 1 1 0 1 = 01111101</pre></div></details>
+<details class="wq"><summary><span class="mk">3 marks</span><span class="t">S5. Find inv(IP) for IP = 2 6 3 1 4 8 5 7 and explain how.</span></summary><div class="ans"><h5>Model answer</h5><p>Swap position and value: if IP puts bit <i>j</i> at position <i>i</i>, then inv(IP) puts bit <i>i</i> at position <i>j</i>.</p><pre>IP[1]=2 → inv[2]=1     IP[2]=6 → inv[6]=2
+IP[3]=3 → inv[3]=3     IP[4]=1 → inv[1]=4
+IP[5]=4 → inv[4]=5     IP[6]=8 → inv[8]=6
+IP[7]=5 → inv[5]=7     IP[8]=7 → inv[7]=8
+inv(IP) = 4 1 3 5 7 2 8 6</pre></div></details>
+<details class="wq"><summary><span class="mk">2 marks</span><span class="t">S6. Compare DES and RSA (extra).</span></summary><div class="ans"><h5>Model answer</h5><p><b>DES</b> is symmetric: one shared secret key, block cipher, fast. <b>RSA</b> is asymmetric: public key encrypts, private key decrypts, based on modular arithmetic with large numbers, slower.</p></div></details>
+<h3 style="margin:22px 0 10px">Long-form questions</h3><details class="wq"><summary><span class="mk">10 marks</span><span class="t">L1. Encrypt M = 11011001 with k1 = 10100010, IP = 2 6 3 1 4 8 5 7, E = 4 1 2 3 2 3 4 1 (S-Box output 1111). Show all steps.</span></summary><div class="ans"><h5>Model answer</h5><pre>1) IP:  M = 1 1 0 1 1 0 0 1 → bits (2,6,3,1,4,8,5,7)
+        Mp = 1 0 0 1 1 1 1 0 = 10011110
+2) Divide: L0 = 1001, R0 = 1110
+3) L1 = R0 = 1110
+   E(R0) = 01111101
+   E(R0) xor k1 = 01111101 xor 10100010 = 11011111
+   S-Box → 1111 = F(R0,k1)
+   R1 = L0 xor F xor R0 = 1001 xor 1111 xor 1110
+      = 0110 xor 1110 = 1000
+4) R1 + L1 = 1000 1110 = 10001110
+5) inv(IP) = 4 1 3 5 7 2 8 6
+   bits 4,1,3,5,7,2,8,6 of 10001110 = 0 1 0 1 1 0 0 1
+Ciphertext = 01011001</pre></div></details>
+<details class="wq"><summary><span class="mk">8 marks</span><span class="t">L2. Explain step 3 (finding L1 and R1) in detail.</span></summary><div class="ans"><h5>Model answer</h5><p>Step 3 is the <b>round function</b>. L1 is simply <b>R0</b>. For R1: (a) <b>expand</b> R0 to 8 bits with E; (b) <b>XOR</b> with the key k1 to get <b>E(R0) ⊕ k1</b>; (c) pass it through the <b>S-Box</b> to shrink it back to 4 bits, giving F(R0,k1); (d) combine with the left half using the slide formula <b>R1 = L0 ⊕ F(R0,k1) ⊕ R0</b>.</p><p>With the numbers: E(R0) = 01111101, ⊕ k1 = 11011111, S-Box → 1111, R1 = 1001 ⊕ 1111 ⊕ 1110 = <b>1000</b>, L1 = <b>1110</b>.</p><p><i>Note:</i> standard DES uses R1 = L0 ⊕ F(R0,k1) only; follow the slide formula in this course unless told otherwise.</p></div></details>
+<details class="wq"><summary><span class="mk">10 marks</span><span class="t">L3. Practice: M = 10101100, k1 = 11001010, same IP and E; the S-Box output is given as 0101. Find the ciphertext.</span></summary><div class="ans"><h5>Model answer</h5><pre>1) IP: bits (2,6,3,1,4,8,5,7) of 10101100 → Mp = 01110010
+2) L0 = 0111, R0 = 0010
+3) L1 = 0010
+   E(R0) = r4 r1 r2 r3 r2 r3 r4 r1 = 00010100
+   xor k1 = 00010100 xor 11001010 = 11011110
+   S-Box (given) → 0101
+   R1 = 0111 xor 0101 xor 0010 = 0010 xor 0010 = 0000
+4) R1 + L1 = 0000 0010 = 00000010
+5) inv(IP) bits (4,1,3,5,7,2,8,6) → 00001000
+Ciphertext = 00001000</pre><p>You can verify this in the Lab (Practice preset).</p></div></details>
+</section>
+<section class="panel" id="p-revision" hidden>
+<h2 class="ph">Phase 5 · Rapid Revision</h2>
+<p class="lede" dir="rtl">صفحة واحدة تغطي كل حاجة، وبعدها Night-before cheat sheet.</p>
+<h3 style="margin:8px 0 10px">One-page revision sheet</h3><div class="sheet"><div class="tile"><h4>Identity</h4><p><b>DES</b> = Data Encryption Standard. <b>Symmetric-key block cipher</b> by <b>NIST</b>.</p></div><div class="tile"><h4>History</h4><ul><li>1973 NIST request for proposals</li><li>IBM (Lucifer) accepted</li><li>March 1975 draft FIPS</li></ul></div><div class="tile"><h4>5 Steps</h4><ul><li>IP</li><li>Divide L0,R0</li><li>L1,R1</li><li>R1+L1</li><li>inv(IP)</li></ul></div><div class="tile"><h4>Permutations</h4><ul><li class="mono">IP = 2 6 3 1 4 8 5 7</li><li class="mono">inv = 4 1 3 5 7 2 8 6</li><li class="mono">E = 4 1 2 3 2 3 4 1</li></ul></div><div class="tile"><h4>Round</h4><ul><li>L1 = R0</li><li>F = E(R0) ⊕ k1 → S-Box</li><li>R1 = L0 ⊕ F ⊕ R0 (slide)</li></ul></div><div class="tile"><h4>Example</h4><ul><li>M 11011001, k1 10100010</li><li>Mp 10011110 · L0 1001 · R0 1110</li><li>E 01111101 · ⊕ 11011111 · S 1111</li><li>R1 1000 · L1 1110</li><li><b>C = 01011001</b></li></ul></div><div class="tile"><h4>Extra facts</h4><ul><li>64-bit block</li><li>56-bit key</li><li>16 rounds, Feistel</li><li>3DES → AES</li></ul></div><div class="tile"><h4>Top traps</h4><ul><li>R1+L1 order</li><li>E expands, S shrinks</li><li>inv(IP) = swap position/value</li><li>Slide typo Mp</li></ul></div></div><h3 style="margin:22px 0 10px">Night-before cheat sheet</h3><div class="tw"><table dir="ltr"><thead><tr><th>Topic</th><th>Remember</th></tr></thead><tbody><tr><td>Type</td><td>Symmetric-key block cipher · NIST · IBM/Lucifer · 1973 → March 1975 draft FIPS</td></tr><tr><td>Flow</td><td>IP → split → round → R1+L1 → inv(IP)</td></tr><tr><td>Tables</td><td>IP 2631 4857 · inv 4135 7286 · E 4123 2341</td></tr><tr><td>Numbers</td><td>10011110 · 1001/1110 · 01111101 · 11011111 · 1111 · 1000/1110 · <b>01011001</b></td></tr><tr><td>Always</td><td>Check sizes: 4 → 8 (E) → 4 (S-Box) · Concatenate R1 first</td></tr></tbody></table></div><h4 style="color:var(--accent)">Last-minute checklist (محفوظة على جهازك)</h4><div id="ckList"></div><h4 style="color:var(--accent)">Exam strategy</h4><div class="grid"><div class="tile"><h4>MCQ</h4><ul><li>احسب بإيدك الأول.</li><li>راجع حجم كل bit string.</li></ul></div><div class="tile"><h4>Written</h4><ul><li>اكتب كل step بالأرقام.</li><li>اختم بالـ ciphertext في سطر لوحده.</li></ul></div></div></section>
+</main>
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var root=document.documentElement;
+
+/* ---------- theme ---------- */
+function eff(){var a=root.getAttribute('data-theme');if(a)return a;return (window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'}
+function themeLabel(){$('#themeBtn').textContent=eff()==='dark'?'Light':'Dark'}
+try{var st=localStorage.getItem('des-theme');if(st)root.setAttribute('data-theme',st)}catch(e){}
+themeLabel();
+$('#themeBtn').addEventListener('click',function(){var n=eff()==='dark'?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('des-theme',n)}catch(e){}themeLabel()});
+
+/* ---------- tabs ---------- */
+var TABS=['explain','summary','memory','mcq','written','revision'];
+function show(name){
+  if(TABS.indexOf(name)<0)name='explain';
+  TABS.forEach(function(t){var p=$('#p-'+t),b=$('#t-'+t);p.hidden=(t!==name);b.setAttribute('aria-selected',t===name?'true':'false');b.tabIndex=t===name?0:-1});
+  window.scrollTo(0,0);expLabel();
+  try{localStorage.setItem('des-tab',name)}catch(e){}
+}
+function current(){var h=(location.hash||'').replace('#','');if(TABS.indexOf(h)>=0)return h;var s=null;try{s=localStorage.getItem('des-tab')}catch(e){}return TABS.indexOf(s)>=0?s:'explain'}
+$$('.tab').forEach(function(b){b.addEventListener('click',function(){var n=b.getAttribute('data-tab');if(location.hash==='#'+n)show(n);else location.hash=n})});
+window.addEventListener('hashchange',function(){show(current())});
+
+/* expand / collapse */
+function activePanel(){return $$('.panel').filter(function(p){return !p.hidden})[0]}
+function dets(){return $$('details',activePanel())}
+function expLabel(){var d=dets();var allOpen=d.length&&d.every(function(x){return x.open});$('#expandAll').textContent=allOpen?'Collapse all':'Expand all'}
+$('#expandAll').addEventListener('click',function(){var d=dets();var allOpen=d.every(function(x){return x.open});d.forEach(function(x){x.open=!allOpen});expLabel()});
+document.addEventListener('toggle',function(e){if(e.target.tagName==='DETAILS')expLabel()},true);
+
+/* ---------- DES lab ---------- */
+var IP=[2,6,3,1,4,8,5,7],EX=[4,1,2,3,2,3,4,1],INV=[4,1,3,5,7,2,8,6];
+function pm(b,t){return t.map(function(i){return b.charAt(i-1)}).join('')}
+function xr(a,b){var r='';for(var i=0;i<a.length;i++)r+=(a.charAt(i)===b.charAt(i)?'0':'1');return r}
+var slideMode=true,PRE=[['11011001','10100010','1111'],['10101100','11001010','0101']];
+function dRun(){
+  var M=$('#dM').value.trim(),K=$('#dK').value.trim(),F=$('#dF').value.trim(),out=[];
+  function fin(){$('#dSteps').innerHTML=out.map(function(r){return '<li><span class="k">'+r[0]+'</span><span class="v">'+r[1]+'</span></li>'}).join('')}
+  var okb=function(v,n){return v.length===n&&/^[01]+$/.test(v)};
+  if(!okb(M,8)||!okb(K,8)||!okb(F,4)){out.push(['Input','<span class="bad">M and k1 need exactly 8 bits, S-Box output exactly 4 bits (0/1 only).</span>']);return fin()}
+  var Mp=pm(M,IP),L0=Mp.slice(0,4),R0=Mp.slice(4),ER=pm(R0,EX),X=xr(ER,K),R1=slideMode?xr(xr(L0,F),R0):xr(L0,F),L1=R0,C=R1+L1,O=pm(C,INV);
+  out.push(['1 · IP','M = '+M+' → <b>Mp = '+Mp+'</b>']);
+  out.push(['2 · Divide','L0 = <b>'+L0+'</b>, R0 = <b>'+R0+'</b>']);
+  out.push(['3a · Expand','E(R0) = <b>'+ER+'</b>']);
+  out.push(['3b · XOR k1',ER+' ⊕ '+K+' = <b>'+X+'</b>']);
+  out.push(['3c · S-Box','→ <b>'+F+'</b> (given)']);
+  out.push(['3d · R1, L1',(slideMode?L0+' ⊕ '+F+' ⊕ '+R0:L0+' ⊕ '+F)+' → R1 = <b>'+R1+'</b>, L1 = <b>'+L1+'</b>']);
+  out.push(['4 · Concat','R1 + L1 = <b>'+C+'</b>']);
+  out.push(['5 · inv(IP)','<b>Ciphertext = '+O+'</b>']);
+  fin();
+}
+['#dM','#dK','#dF'].forEach(function(id){$(id).addEventListener('input',dRun)});
+$('#dPre').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var p=PRE[+b.dataset.i];$('#dM').value=p[0];$('#dK').value=p[1];$('#dF').value=p[2];dRun()});
+function setMode(m){slideMode=m;$('#dSl').setAttribute('aria-pressed',m?'true':'false');$('#dSt').setAttribute('aria-pressed',m?'false':'true');dRun()}
+$('#dSl').addEventListener('click',function(){setMode(true)});$('#dSt').addEventListener('click',function(){setMode(false)});
+dRun();
+
+/* ---------- MCQ ---------- */
+var MCQ=[{"l": "easy", "q": "What does DES stand for?", "c": "Data Encryption Standard", "w": ["Digital Encryption System", "Data Exchange Standard", "Dynamic Encoding Scheme"], "e": "<b>DES = Data Encryption Standard</b>."}, {"l": "easy", "q": "DES is a…", "c": "symmetric-key block cipher", "w": ["asymmetric public-key algorithm", "stream cipher with no key", "hash function"], "e": "Slide 2: <b>symmetric-key block cipher</b>، مفتاح واحد وblocks."}, {"l": "easy", "q": "Who published DES?", "c": "NIST", "w": ["MIT", "IEEE", "ISO"], "e": "Slide 2: <b>published by NIST</b>. (IBM قدّمت الاقتراح بس.)"}, {"l": "easy", "q": "What did NIST publish in 1973?", "c": "A request for proposals for a national symmetric-key cryptosystem", "w": ["The final DES standard", "The RSA algorithm", "The AES standard"], "e": "<b>1973</b> = request for proposals. DES نفسه جه بعدها."}, {"l": "easy", "q": "Whose proposal was accepted as DES?", "c": "IBM", "w": ["Microsoft", "Intel", "Bell Labs"], "e": "اقتراح <b>IBM</b>، تعديل على مشروع <b>Lucifer</b>."}, {"l": "easy", "q": "Lucifer was…", "c": "The project that IBM modified to make its DES proposal", "w": ["A NIST attack tool on DES", "The name of the S-Box", "The predecessor of RSA"], "e": "Slide 2: IBM proposal = <b>a modification of a project called Lucifer</b>."}, {"l": "easy", "q": "When was DES published in the Federal Register as a draft FIPS?", "c": "March 1975", "w": ["March 1973", "March 1977", "March 1985"], "e": "Slide 2: <b>March 1975</b>."}, {"l": "easy", "q": "FIPS stands for…", "c": "Federal Information Processing Standard", "w": ["Federal Internet Protocol Security", "Fast Information Processing System", "Federal Integrated Privacy Standard"], "e": "<b>Federal Information Processing Standard</b>."}, {"l": "medium", "q": "With IP = 2 6 3 1 4 8 5 7, what is Mp for M = 11011001?", "c": "10011110", "w": ["11001101", "10111100", "01100111"], "e": "نأخد bits (2,6,3,1,4,8,5,7) من M = 1,0,0,1,1,1,1,0 → <b>10011110</b>."}, {"l": "medium", "q": "Dividing Mp = 10011110 gives…", "c": "L0 = 1001, R0 = 1110", "w": ["L0 = 1110, R0 = 1001", "L0 = 1101, R0 = 1001", "L0 = 1001, R0 = 1111"], "e": "4 bits شمال = L0، و4 bits يمين = R0."}, {"l": "medium", "q": "Expansion array 4 1 2 3 2 3 4 1 applied to R0 = 1110 gives…", "c": "01111101", "w": ["01110111", "11011110", "10111110"], "e": "r4,r1,r2,r3,r2,r3,r4,r1 = 0,1,1,1,1,1,0,1."}, {"l": "medium", "q": "What does the expansion E do to the size of R0?", "c": "Expands 4 bits to 8 bits", "w": ["Reduces 8 bits to 4 bits", "Keeps 4 bits but reorders them", "Doubles the key"], "e": "عشان E(R0) تتساوى مع k1 (8 bits) وتتعمل XOR."}, {"l": "medium", "q": "What is 01111101 ⊕ 10100010?", "c": "11011111", "w": ["11011110", "01011111", "11111101"], "e": "XOR bit by bit: 11011111."}, {"l": "medium", "q": "In the slide, what does the S-Box step do?", "c": "Turns the 8-bit XOR result into 4 bits (11011111 → 1111)", "w": ["Expands 4 bits to 8", "Permutes M using IP", "XORs the result with L0"], "e": "الـ S-Box بتصغّر 8 → 4 bits."}, {"l": "medium", "q": "What is L1 in the slide example?", "c": "1110", "w": ["1001", "1000", "0110"], "e": "<b>L1 = R0 = 1110</b>."}, {"l": "tricky", "q": "Using the slide formula R1 = L0 ⊕ F(R0,k1) ⊕ R0, R1 is…", "c": "1000", "w": ["0110", "1111", "1110"], "e": "1001 ⊕ 1111 = 0110 ثم ⊕ 1110 = <b>1000</b>. الـ 0110 هو L0 ⊕ F بس (فخ)."}, {"l": "medium", "q": "Step 4 gives…", "c": "R1 + L1 = 10001110", "w": ["L1 + R1 = 11101000", "10011110", "01111000"], "e": "Concatenate <b>R1 الأول</b> = 1000 | 1110."}, {"l": "medium", "q": "inv(2 6 3 1 4 8 5 7) =", "c": "4 1 3 5 7 2 8 6", "w": ["7 5 8 4 1 3 6 2", "2 6 3 1 4 8 5 7", "1 2 3 4 5 6 7 8"], "e": "IP[1]=2 ⇒ inv[2]=1، IP[4]=1 ⇒ inv[1]=4 وهكذا."}, {"l": "easy", "q": "What is the final ciphertext of the slide example?", "c": "01011001", "w": ["11011001", "10001110", "10011110"], "e": "inv(IP) على 10001110 → <b>01011001</b>. (11011001 هو الـ plaintext.)"}, {"l": "medium", "q": "What is the relation between IP and the final permutation?", "c": "They are inverses, the final undoes IP", "w": ["They are identical", "They are unrelated", "The final one is IP read backwards"], "e": "Final = <b>inv(IP)</b>."}, {"l": "medium", "q": "About the key in DES…", "c": "The same secret key is used by sender and receiver", "w": ["A public key encrypts and a private key decrypts", "No key is used", "A new random key per bit"], "e": "DES = symmetric."}, {"l": "medium", "q": "Correct order of the slide steps?", "c": "IP → divide → find L1,R1 → concatenate R1+L1 → inv(IP)", "w": ["Divide → IP → concatenate → find L1,R1 → inv(IP)", "IP → concatenate → divide → inv(IP) → R1", "inv(IP) → divide → R1 → concatenate → IP"], "e": "ترتيب الـ slides 3 → 6."}, {"l": "hard", "q": "IP applied to M = 10101100 gives…", "c": "01110010", "w": ["10101100", "01110011", "00111010"], "e": "b2,b6,b3,b1,b4,b8,b5,b7 = 0,1,1,1,0,0,1,0."}, {"l": "hard", "q": "E(R) for R = 1010 using 4 1 2 3 2 3 4 1 is…", "c": "01010101", "w": ["10101010", "01011010", "00110011"], "e": "r4,r1,r2,r3,r2,r3,r4,r1 = 0,1,0,1,0,1,0,1."}, {"l": "hard", "q": "In the slide example, where is k1 used?", "c": "XORed with E(R0) inside F", "w": ["XORed with M before IP", "Applied in the final permutation", "Used to split L and R"], "e": "<b>F(R0,k1) = E(R0) ⊕ k1</b>."}, {"l": "hard", "q": "Applying inv(IP) to the output of IP gives…", "c": "The original message", "w": ["The reversed message", "All zeros", "The key"], "e": "inv(IP) بيرجّع الترتيب الأصلي."}, {"l": "medium", "q": "Standard DES block size is…", "c": "64 bits", "w": ["56 bits", "128 bits", "8 bits"], "e": "الـ 8 bits في الـ slide مثال تبسيطي.", "x": 1}, {"l": "tricky", "q": "Effective key length of DES is…", "c": "56 bits", "w": ["64 bits", "48 bits", "128 bits"], "e": "64 bit فيهم 8 parity، يبقى <b>56</b> فعّالة.", "x": 1}, {"l": "medium", "q": "Number of rounds in standard DES?", "c": "16", "w": ["1", "8", "10"], "e": "مثال الـ slide round واحد بس.", "x": 1}, {"l": "medium", "q": "DES structure is based on…", "c": "A Feistel network", "w": ["A substitution-permutation network like AES", "A trapdoor function", "A single LFSR"], "e": "<b>Feistel</b>: بيقسم لـ L و R.", "x": 1}, {"l": "medium", "q": "Main weakness of DES?", "c": "Short key, vulnerable to brute force", "w": ["Too large a block", "It is asymmetric and slow", "It has no S-Boxes"], "e": "الحل: 3DES ثم AES.", "x": 1}, {"l": "easy", "q": "Which standard replaced DES as the NIST standard?", "c": "AES", "w": ["RSA", "MD5", "ECC"], "e": "<b>AES</b> حلّ محل DES.", "x": 1}, {"l": "tricky", "q": "The slide example is…", "c": "A simplified one-round, 8-bit illustration of DES", "w": ["Full 16-round, 64-bit DES", "A public-key scheme", "An RSA-based method"], "e": "المثال بيوضّح الخطوات بأرقام صغيرة.", "x": 1}];
+function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function mk(){return MCQ.map(function(m,i){return {i:i,m:m,opts:shuf([m.c].concat(m.w)),chosen:null,exOpen:true,rev:false,still:false}})}
+var items=mk(),filter='all',revealAll=false;
+function byIndex(i){for(var k=0;k<items.length;k++)if(items[k].i===i)return items[k]}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function card(it){
+  var m=it.m,done=it.chosen!==null,known=done||it.rev||revealAll;
+  var d=document.createElement('div');d.className='q'+(done?' done':'')+(it.still?' still':'');d.dataset.i=it.i;
+  var h='<div class="qh"><span class="qn">Q'+(it.i+1)+'</span><span class="lv '+m.l+'">'+m.l+'</span>'+(m.x?'<span class="x">beyond slides</span>':'')+'</div><p class="qt" dir="auto">'+esc(m.q)+'</p>';
+  it.opts.forEach(function(o,k){
+    var cls='opt';if(known&&o===m.c)cls+=' ok';else if(done&&o===it.chosen)cls+=' no';
+    h+='<button type="button" class="'+cls+'" data-k="'+k+'"'+((done||it.rev)?' disabled':'')+'><span class="l">'+'ABCD'[k]+'</span><span dir="auto">'+esc(o)+'</span></button>';
+  });
+  var tone=done?(it.chosen===m.c?'key':'trap'):'ana',lab=done?(it.chosen===m.c?'Correct · صح':'Wrong · غلط'):'Answer';
+  h+='<div class="ex'+(known&&it.exOpen?' show':'')+'"><div class="box '+tone+'"><span class="lbl">'+lab+'</span><p>'+m.e+'</p></div></div><div class="ln">';
+  if(!known)h+='<button type="button" class="sm-btn" data-act="rev">Show answer</button>';
+  else h+='<button type="button" class="sm-btn" data-act="ex">'+(it.exOpen?'Hide':'Show')+' explanation</button>';
+  d.innerHTML=h+'</div>';return d;
+}
+function render(){
+  var list=$('#mList');list.innerHTML='';
+  items.filter(function(it){return filter==='all'||it.m.l===filter}).forEach(function(it){it.still=false;list.appendChild(card(it))});
+}
+function score(){
+  var a=items.filter(function(i){return i.chosen!==null}),ok=a.filter(function(i){return i.chosen===i.m.c});
+  $('#sAns').textContent='Answered '+a.length+' / '+MCQ.length;$('#sOk').textContent='Correct '+ok.length;
+  $('#sAcc').textContent='Accuracy '+(a.length?Math.round(ok.length/a.length*100)+'%':'–');
+  $('#sBar').style.width=(a.length/MCQ.length*100)+'%';
+  var dn=$('#mDone');
+  if(a.length===MCQ.length){var p=Math.round(ok.length/MCQ.length*100);dn.hidden=false;
+    $('#mDoneTxt').textContent='النتيجة '+ok.length+' / '+MCQ.length+' ('+p+'%). '+(p>=90?'ممتاز. ركّز بس على الأسئلة Tricky اللي غلطت فيها.':p>=70?'كويس. راجع الأسئلة الغلط من Memory ← Traps وجرّب تاني بعد يوم.':'محتاج مراجعة. ارجع للـ Explanation و Memory وبعدين جرّب Reset.')}
+  else dn.hidden=true;
+}
+$('#mList').addEventListener('click',function(e){
+  var c=e.target.closest('.q');if(!c)return;var it=byIndex(+c.dataset.i);if(!it)return;
+  var o=e.target.closest('.opt'),b=e.target.closest('[data-act]');
+  if(o&&it.chosen===null&&!it.rev){it.chosen=it.opts[+o.dataset.k];it.exOpen=true;it.still=true;c.replaceWith(card(it));score()}
+  else if(b){if(b.dataset.act==='rev'){it.rev=true;it.exOpen=true}else{it.exOpen=!it.exOpen}it.still=true;c.replaceWith(card(it))}
+});
+$$('.ctrls [data-lv]').forEach(function(b){b.addEventListener('click',function(){filter=b.dataset.lv;$$('.ctrls [data-lv]').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});render()})});
+$('#mShuf').addEventListener('click',function(){items=shuf(items);items.forEach(function(it){if(it.chosen===null&&!it.rev)it.opts=shuf(it.opts)});render()});
+$('#mReveal').addEventListener('click',function(){revealAll=!revealAll;this.setAttribute('aria-pressed',revealAll?'true':'false');this.textContent=revealAll?'Hide all answers':'Show all answers';render()});
+$('#mReset').addEventListener('click',function(){items=mk();revealAll=false;var r=$('#mReveal');r.setAttribute('aria-pressed','false');r.textContent='Show all answers';score();render()});
+$('#sAns').textContent='Answered 0 / '+MCQ.length;
+render();score();
+
+/* ---------- flashcards ---------- */
+var FC=[["What is DES?", "Data Encryption Standard: a symmetric-key block cipher published by NIST."], ["What does symmetric-key mean?", "One shared key is used for both encryption and decryption."], ["1973: what happened?", "NIST published a request for proposals for a national symmetric-key cryptosystem."], ["Whose proposal became DES?", "IBM, a modification of the Lucifer project."], ["March 1975?", "DES published in the Federal Register as a draft FIPS."], ["FIPS = ?", "Federal Information Processing Standard."], ["The 5 steps in the slides", "1) IP  2) Divide into L,R  3) Find L1,R1  4) Concatenate R1+L1  5) Final permutation inv(IP)."], ["IP in the example", "2 6 3 1 4 8 5 7"], ["M = 11011001 after IP", "Mp = 10011110"], ["L0 and R0", "L0 = 1001, R0 = 1110"], ["L1 = ?", "L1 = R0 = 1110"], ["Expansion array", "4 1 2 3 2 3 4 1 (4 bits → 8 bits)"], ["E(R0)", "01111101"], ["F(R0,k1) before S-Box", "E(R0) ⊕ k1 = 01111101 ⊕ 10100010 = 11011111"], ["After S-Box", "1111 (8 bits → 4 bits)"], ["R1 formula in the slide", "R1 = L0 ⊕ F(R0,k1) ⊕ R0 = 1001 ⊕ 1111 ⊕ 1110 = 1000"], ["Step 4", "Concatenate R1 + L1 = 1000 1110 = 10001110"], ["inv(IP)", "4 1 3 5 7 2 8 6"], ["Final cipher of the example", "01011001"], ["Standard DES numbers (extra)", "64-bit block, 56-bit effective key, 16 rounds, Feistel, 48-bit subkeys, 8 S-Boxes."], ["DES vs RSA", "DES symmetric (one key). RSA asymmetric (public + private)."], ["Biggest traps", "R1+L1 order · E expands, S-Box shrinks · inv(IP) is not reversed order · slide Mp typo."]];
+var fi=0,hard={},onlyHard=false,fcOrder=FC.map(function(_,i){return i});
+function fcList(){return onlyHard?fcOrder.filter(function(i){return hard[i]}):fcOrder}
+function fcRender(){
+  var L=fcList();var el=$('#fc');el.classList.remove('flip');
+  if(!L.length){$('#fcQ').textContent='No Hard cards yet. Mark some as Hard first.';$('#fcA').textContent='';$('#fcCount').textContent='0 / 0';return}
+  if(fi>=L.length)fi=0;var k=L[fi];
+  $('#fcQ').textContent=FC[k][0];$('#fcA').textContent=FC[k][1];
+  $('#fcCount').textContent=(fi+1)+' / '+L.length+'  ·  Hard: '+Object.keys(hard).filter(function(x){return hard[x]}).length;
+  var hb=$('#fcHard');hb.setAttribute('aria-pressed',hard[k]?'true':'false');hb.textContent=hard[k]?'Marked Hard':'Mark Hard';
+}
+function flip(){$('#fc').classList.toggle('flip')}
+$('#fc').addEventListener('click',flip);
+$('#fc').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}});
+$('#fcNext').addEventListener('click',function(){fi=(fi+1)%Math.max(1,fcList().length);fcRender()});
+$('#fcPrev').addEventListener('click',function(){var n=Math.max(1,fcList().length);fi=(fi-1+n)%n;fcRender()});
+$('#fcShuf').addEventListener('click',function(){fcOrder=shuf(fcOrder);fi=0;fcRender()});
+$('#fcHard').addEventListener('click',function(){var L=fcList();if(!L.length)return;var k=L[fi];hard[k]=!hard[k];fcRender();$('#fc').classList.remove('flip')});
+$('#fcFilter').addEventListener('click',function(){onlyHard=!onlyHard;this.setAttribute('aria-pressed',onlyHard?'true':'false');this.textContent=onlyHard?'Show all cards':'Show only Hard';fi=0;fcRender()});
+fcRender();
+
+/* ---------- checklist ---------- */
+var CK=["I can name the 5 steps of the slide in order", "I can apply IP and inv(IP) to any 8-bit string", "I can compute E(R0), XOR with k1, and get R1 using the slide formula", "I can reproduce the full example: 11011001 → 01011001", "I know DES vs RSA and the real DES numbers (64/56/16)"];
+var ckState={};try{ckState=JSON.parse(localStorage.getItem('des-ck')||'{}')}catch(e){}
+var cl=$('#ckList');cl.innerHTML=CK.map(function(t,i){return '<label class="ck"><input type="checkbox" data-i="'+i+'"'+(ckState[i]?' checked':'')+'><span>'+t+'</span></label>'}).join('');
+cl.addEventListener('change',function(e){var i=e.target.dataset.i;ckState[i]=e.target.checked;try{localStorage.setItem('des-ck',JSON.stringify(ckState))}catch(x){}});
+
+/* ---------- go ---------- */
+show(current());
+})();
+</script>
+
+</body></html>
